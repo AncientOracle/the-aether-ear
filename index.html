@@ -330,14 +330,15 @@ body.eink .loupe{background:transparent!important;border:2px solid #000;box-shad
 /* dead frequencies: a station is struck out in pencil by swiping across it (left to right), restored by swiping back */
 #list{touch-action:pan-y}
 li button{position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-li .strike{position:absolute;left:0;right:0;top:12px;height:20px;width:100%;overflow:visible;pointer-events:none}
-li .strike path{fill:none;stroke:#2e2a26;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.85;stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset .5s cubic-bezier(.4,.1,.3,1)}
-li.struck .strike path{stroke-dashoffset:0}
+/* the pencil line is uncovered left to right by a clip, and hidden outright on rows that are not struck */
+li .strike{position:absolute;left:0;top:12px;height:20px;width:100%;overflow:visible;pointer-events:none;opacity:0;visibility:hidden;-webkit-clip-path:inset(0 100% 0 0);clip-path:inset(0 100% 0 0);transition:-webkit-clip-path .5s cubic-bezier(.4,.1,.3,1),clip-path .5s cubic-bezier(.4,.1,.3,1),opacity 0s .5s,visibility 0s .5s}
+li.struck .strike{opacity:1;visibility:visible;-webkit-clip-path:inset(0 0 0 0);clip-path:inset(0 0 0 0);transition:-webkit-clip-path .5s cubic-bezier(.4,.1,.3,1),clip-path .5s cubic-bezier(.4,.1,.3,1),opacity 0s,visibility 0s}
+li .strike path{fill:none;stroke:#2e2a26;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
 li.struck button span,li.struck button small{opacity:.5}
 li button span,li button small{transition:opacity .4s}
 .log p.hint{font-size:13px;font-style:italic;opacity:.8;margin-top:-6px}
-body.eink li .strike path{stroke:#000;opacity:1;transition:none}
-@media (prefers-reduced-motion:reduce){li .strike path{transition:none}}
+body.eink li .strike path{stroke:#000;opacity:1}body.eink li .strike{transition:none}
+@media (prefers-reduced-motion:reduce){li .strike{transition:none}}
 
 /* the macro view: big cut-off clockwork wheels filling the back of the valve window */
 .macro{position:absolute;inset:0;z-index:0}
@@ -1521,7 +1522,7 @@ $('rows').addEventListener('click', e => { const p = e.target.closest('.pen'); i
 /* ---------- log ---------- */
 function drawList(){
  const struck = new Set(store.get('aetherear.struck', []));
- $('list').innerHTML = stations.map((s, i) => `<li${struck.has(s.url) ? ' class="struck"' : ''}><button type="button" data-i="${i}"><svg class="strike" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" vector-effect="non-scaling-stroke" d="M1 12 C14 9 26 13 40 10 S66 12 80 9 S94 11 99 8"/></svg><span>${esc(s.name)}</span><span>${esc(s.band)} ${esc(fmt(s.band, +s.khz))}</span><small>${s.country ? esc(s.country) + ' · ' : ''}${esc(s.url)}${s.discovered ? ' · logged ' + esc(s.discovered) : ''}</small></button></li>`).join('');
+ $('list').innerHTML = stations.map((s, i) => `<li${struck.has(s.url) ? ' class="struck"' : ''}><button type="button" data-i="${i}"><svg class="strike" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M1 12 C14 9 26 13 40 10 S66 12 80 9 S94 11 99 8"/></svg><span>${esc(s.name)}</span><span>${esc(s.band)} ${esc(fmt(s.band, +s.khz))}</span><small>${s.country ? esc(s.country) + ' · ' : ''}${esc(s.url)}${s.discovered ? ' · logged ' + esc(s.discovered) : ''}</small></button></li>`).join('');
  markList();
 }
 function markList(){ $('list').querySelectorAll('button').forEach(b => b.setAttribute('aria-current', stations[b.dataset.i] === current)); placeLoupe(); }
