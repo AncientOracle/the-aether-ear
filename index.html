@@ -336,6 +336,8 @@ li.struck .strike{opacity:1;visibility:visible;-webkit-clip-path:inset(0 0 0 0);
 li .strike path{fill:none;stroke:#2e2a26;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
 li.struck button span,li.struck button small{opacity:.5}
 li button span,li button small{transition:opacity .4s}
+.ver{font:11px "Cormorant SC",serif;letter-spacing:.08em;opacity:.55;margin-top:6px}
+body.eink .ver{color:#000!important}
 .log p.hint{font-size:13px;font-style:italic;opacity:.8;margin-top:-6px}
 body.eink li .strike path{stroke:#000;opacity:1}body.eink li .strike{transition:none}
 @media (prefers-reduced-motion:reduce){li .strike{transition:none}}
@@ -656,6 +658,7 @@ body.eink .lab .jspark{display:none}
   <div class="listwrap"><ul id="list"></ul><div class="loupe" id="loupe" aria-hidden="true"></div></div>
   <div class="tools"><button type="button" id="copy">Copy log rows</button><button type="button" id="reload">Refresh log</button></div>
   <div class="mode" id="mode"></div>
+  <div class="ver">Edition of 21 December 2026, third printing</div>
  </section>
 </div>
 
@@ -1520,9 +1523,10 @@ function jump(s){
 $('rows').addEventListener('click', e => { const p = e.target.closest('.pen'); if (p) { const s = stations.find(t => t.url === p.dataset.url); if (s) jump(s); } });
 
 /* ---------- log ---------- */
+const PENCIL = '<svg class="strike" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M1 12 C14 9 26 13 40 10 S66 12 80 9 S94 11 99 8"/></svg>';
 function drawList(){
  const struck = new Set(store.get('aetherear.struck', []));
- $('list').innerHTML = stations.map((s, i) => `<li${struck.has(s.url) ? ' class="struck"' : ''}><button type="button" data-i="${i}"><svg class="strike" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M1 12 C14 9 26 13 40 10 S66 12 80 9 S94 11 99 8"/></svg><span>${esc(s.name)}</span><span>${esc(s.band)} ${esc(fmt(s.band, +s.khz))}</span><small>${s.country ? esc(s.country) + ' · ' : ''}${esc(s.url)}${s.discovered ? ' · logged ' + esc(s.discovered) : ''}</small></button></li>`).join('');
+ $('list').innerHTML = stations.map((s, i) => `<li${struck.has(s.url) ? ' class="struck"' : ''}><button type="button" data-i="${i}">${struck.has(s.url) ? PENCIL : ''}<span>${esc(s.name)}</span><span>${esc(s.band)} ${esc(fmt(s.band, +s.khz))}</span><small>${s.country ? esc(s.country) + ' · ' : ''}${esc(s.url)}${s.discovered ? ' · logged ' + esc(s.discovered) : ''}</small></button></li>`).join('');
  markList();
 }
 function markList(){ $('list').querySelectorAll('button').forEach(b => b.setAttribute('aria-current', stations[b.dataset.i] === current)); placeLoupe(); }
@@ -1564,7 +1568,14 @@ $('list').addEventListener('click', e => { const b = e.target.closest('button');
   const set = new Set(store.get('aetherear.struck', []));
   if (dx > 0) set.add(s.url); else set.delete(s.url);
   store.set('aetherear.struck', [...set]);
-  b.parentNode.classList.toggle('struck', dx > 0);
+  const li = b.parentNode;
+  if (dx > 0) {
+   if (!b.querySelector('.strike')) { b.insertAdjacentHTML('afterbegin', PENCIL); void b.offsetWidth; }
+   requestAnimationFrame(() => li.classList.add('struck'));
+  } else {
+   li.classList.remove('struck');
+   setTimeout(() => { if (!li.classList.contains('struck')) { const p = b.querySelector('.strike'); if (p) p.remove(); } }, 600);
+  }
  });
  $('list').addEventListener('pointercancel', end);
 }
