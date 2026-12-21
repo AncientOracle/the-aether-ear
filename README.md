@@ -35,14 +35,14 @@ The set ships with these free public stations, so it plays out of the box. It st
 | Irie FM | Jamaica | Reggae |
 | BBC World Service | United Kingdom | World news, talk |
 
-Stations belong to their broadcasters. Streams can move or close; edit the `SEED` list in `Index.html` to change them.
+Stations belong to their broadcasters. Streams can move or close; edit the `SEED` list in `index.html` to change them.
 
 ## Set it up (about five minutes, on a computer)
 
 1. Make a new Google Sheet to be your station log.
 2. In that sheet, open Extensions > Apps Script.
 3. Replace the contents of `Code.gs` with this project's `Code.gs`.
-4. Add an HTML file named `Index` and paste in this project's `Index.html`.
+4. Add an HTML file named `Index` and paste in this project's `index.html`.
    Optional: for the photographic look, add another HTML file named `Art` and paste in an art pack (see below).
 5. Choose Deploy > New deployment > Web app. Set Execute as: Me, and Who has access: Only myself. Deploy, then allow the script to use your sheet when Google asks.
 6. Open the web app link on your phone or tablet. On an iPhone, use Share > Add to Home Screen.
@@ -51,7 +51,7 @@ The script writes the column headings itself on first run: Name, Stream URL, Ban
 
 ## Without Google
 
-`Index.html` also runs on its own: open it in a browser. Stations are then kept in that browser only, and Copy log rows copies them for pasting into a sheet.
+`index.html` also runs on its own: open it in a browser. Stations are then kept in that browser only, and Copy log rows copies them for pasting into a sheet.
 
 ## Good to know
 
@@ -68,7 +68,7 @@ Everything in this repository is drawn in code and released under the MIT licenc
 
 The set can also wear an optional art pack: photographs of valves, brass gears, watch movements and mahogany. Our own art pack was made with Canva's AI image tool, so it isn't part of this repository or its licence. Canva's terms let its creator use those pictures, but whether others may reuse them freely is unsettled.
 
-To use an art pack, put `art-pack.js` next to `Index.html` (when opening the file directly), or add its contents to Apps Script as an HTML file named `Art` (wrapped in a `<script>` tag). It sets `window.AETHER_ART` to `{tube, bulb, gears: [two images], depth: [three images], wood}`, each a picture address. Leave any out and the set draws that part itself.
+To use an art pack, put `art-pack.js` next to `index.html` (when opening the file directly), or add its contents to Apps Script as an HTML file named `Art` (wrapped in a `<script>` tag). It sets `window.AETHER_ART` to `{tube, bulb, gears: [two images], depth: [three images], wood}`, each a picture address. Leave any out and the set draws that part itself.
 
 ## Licence
 
