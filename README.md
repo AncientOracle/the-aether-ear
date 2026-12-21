@@ -1,0 +1,75 @@
+# The Aether Ear
+
+*Vibe-coded with Claude.*
+
+A wireless receiving apparatus for internet radio, built as if by a time traveller stranded in the Edwardian era: a mahogany cabinet, an ivory dial printed with long, medium and short waves, warm valves behind glass, a clockwork movement whose gears turn as you tune, and a parchment ticker tape that reports what the station is broadcasting.
+
+Open the brass address hatch, paste any stream address, and press Transmit. The needle hunts across the band, locks on, and the set:
+
+- pencils the station onto the short-wave dial and records it in your station log (a Google Sheet)
+- rolls the country onto the drums behind the lens and points the terrestrial locator at it
+- shows the date the station was logged
+- reads the station's name, genre and current title where the stream's server publishes them, and ticks them along the tape
+- moves the signal needle by how quickly the stream started and whether it stalls, and lets the temperature needle warm up as you climb the bands
+
+Throw the brass half-moon switch to On to warm the set up; at Off the valves go dark and the sparks stop. Tap the Presets wheel to step to the next station in your log. The Optics switch changes between the Pocket view for phones, the Cabinet view for tablets and desktops, and an E-ink view for e-paper readers (black and white, no glow, everything moves in a few still steps). The set picks one for you from the screen and remembers your choice.
+
+## Built-in stations
+
+The set ships with these free public stations, so it plays out of the box. It starts on The Kyoto Connection.
+
+| Station | Country | Genre |
+|---|---|---|
+| The Kyoto Connection | Japan | Ambient, new age |
+| Radio Swiss Classic | Switzerland | Classical |
+| WFMT Chicago | United States | Classical, opera |
+| Venice Classic Radio | Italy | Classical |
+| Radio Swiss Jazz | Switzerland | Jazz |
+| TSF Jazz | France | Jazz |
+| Jazz24 | United States | Jazz, blues |
+| JAZZ.FM91 | Canada | Jazz |
+| AshiyaRadio | Japan | Jazz, bossa nova |
+| Ella Swing & Big Band | Germany | Big band, swing |
+| Old Time Radio | not known | 1930s to 1950s radio shows |
+| Pumpkin FM 1940s | not known | 1940s music and broadcasts |
+| Irie FM | Jamaica | Reggae |
+| BBC World Service | United Kingdom | World news, talk |
+
+Stations belong to their broadcasters. Streams can move or close; edit the `SEED` list in `Index.html` to change them.
+
+## Set it up (about five minutes, on a computer)
+
+1. Make a new Google Sheet to be your station log.
+2. In that sheet, open Extensions > Apps Script.
+3. Replace the contents of `Code.gs` with this project's `Code.gs`.
+4. Add an HTML file named `Index` and paste in this project's `Index.html`.
+   Optional: for the photographic look, add another HTML file named `Art` and paste in an art pack (see below).
+5. Choose Deploy > New deployment > Web app. Set Execute as: Me, and Who has access: Only myself. Deploy, then allow the script to use your sheet when Google asks.
+6. Open the web app link on your phone or tablet. On an iPhone, use Share > Add to Home Screen.
+
+The script writes the column headings itself on first run: Name, Stream URL, Band, Dial kHz, Discovered, Notes, Country, Genre.
+
+## Without Google
+
+`Index.html` also runs on its own: open it in a browser. Stations are then kept in that browser only, and Copy log rows copies them for pasting into a sheet.
+
+## Good to know
+
+- Streams must be `https://`. Browsers block `http://` audio on a secure page.
+- On iPhone and iPad the volume knob sets the static only; use the side buttons for the station's volume.
+- Country comes from the free [Radio Browser](https://www.radio-browser.info/) directory, or failing that from where the stream's server is (a guess). You can type or correct it in the sheet.
+- Station details come from the stream server's public status pages (Icecast or Shoutcast). Many servers don't publish them, and then the tape shows what's in the log.
+- The decorative city names on the dial are historical broadcasting towns. No real company, person or brand is named.
+
+
+## The art pack
+
+Everything in this repository is drawn in code and released under the MIT licence: the cabinet, dial, valves, gears and clockwork all work without any pictures.
+
+The set can also wear an optional art pack: photographs of valves, brass gears, watch movements and mahogany. Our own art pack was made with Canva's AI image tool, so it isn't part of this repository or its licence. Canva's terms let its creator use those pictures, but whether others may reuse them freely is unsettled.
+
+To use an art pack, put `art-pack.js` next to `Index.html` (when opening the file directly), or add its contents to Apps Script as an HTML file named `Art` (wrapped in a `<script>` tag). It sets `window.AETHER_ART` to `{tube, bulb, gears: [two images], depth: [three images], wood}`, each a picture address. Leave any out and the set draws that part itself.
+
+## Licence
+
+MIT, © 2026 Cosmopolite. See `LICENSE`.
