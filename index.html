@@ -337,7 +337,8 @@ li button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .logmenu .del{background:#7a1f14;border-color:#4a120b;color:#f6ecd2}
 body.eink .logmenu{background:#fff!important;color:#000!important;box-shadow:none!important;border:2px solid #000}
 body.eink .logmenu .del{background:#000!important;color:#fff!important}
-.log p.hint{font-size:13px;font-style:italic;opacity:.8;margin-top:-6px}
+.log p.hint{font-size:13px;font-style:italic;font-weight:700;opacity:.85;margin:-6px 0 12px}
+.log p.hint a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .ver{font:11px "Cormorant SC",serif;letter-spacing:.08em;opacity:.55;margin-top:6px}
 body.eink .ver{color:#000!important}
 
@@ -654,10 +655,11 @@ body.eink .lab .jspark{display:none}
   <h2>Receiving log</h2>
   <p>Open the address hatch and transmit any stream address. A new one is pencilled onto the short-wave dial and added to the station log. Tap a station here to tune to it.</p>
   <p class="hint">Press and hold a station to remove it from your log on this device.</p>
+  <p class="hint">Find new frequencies at <a href="https://www.radio-browser.info/" target="_blank" rel="noopener">radio-browser.info</a>. The stream address must begin with https://, as plain http addresses will not play here.</p>
   <div class="listwrap"><ul id="list"></ul><div class="loupe" id="loupe" aria-hidden="true"></div><div class="logmenu" id="logmenu" role="dialog" aria-label="Remove station" hidden><p id="logmenuq"></p><div><button type="button" class="del" id="logdel">Remove</button><button type="button" id="logkeep">Keep</button></div></div></div>
   <div class="tools"><button type="button" id="copy">Copy log rows</button><button type="button" id="reload">Refresh log</button><button type="button" id="restore" hidden>Restore removed stations</button></div>
   <div class="mode" id="mode"></div>
-  <div class="ver">Edition of 21 December 2026, fourth printing</div>
+  <div class="ver">Edition of 21 December 2026, fifth printing</div>
  </section>
 </div>
 
