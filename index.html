@@ -327,6 +327,17 @@ body.eink .loupe{background:transparent!important;border:2px solid #000;box-shad
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;font-size:13px}
 .tools button{background:none;border:1px solid #8a7550;border-radius:4px;padding:8px 12px;min-height:44px;color:var(--ink)}
 .mode{font-size:12px;opacity:.7;margin-top:10px}
+/* dead frequencies: a station is struck out in pencil by swiping across it (left to right), restored by swiping back */
+#list{touch-action:pan-y}
+li button{position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+li .strike{position:absolute;left:0;right:0;top:12px;height:20px;width:100%;overflow:visible;pointer-events:none}
+li .strike path{fill:none;stroke:#2e2a26;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.85;stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset .5s cubic-bezier(.4,.1,.3,1)}
+li.struck .strike path{stroke-dashoffset:0}
+li.struck button span,li.struck button small{opacity:.5}
+li button span,li button small{transition:opacity .4s}
+.log p.hint{font-size:13px;font-style:italic;opacity:.8;margin-top:-6px}
+body.eink li .strike path{stroke:#000;opacity:1;transition:none}
+@media (prefers-reduced-motion:reduce){li .strike path{transition:none}}
 
 /* the macro view: big cut-off clockwork wheels filling the back of the valve window */
 .macro{position:absolute;inset:0;z-index:0}
@@ -640,6 +651,7 @@ body.eink .lab .jspark{display:none}
  <section class="log">
   <h2>Receiving log</h2>
   <p>Open the address hatch and transmit any stream address. A new one is pencilled onto the short-wave dial and added to the station log. Tap a station here to tune to it.</p>
+  <p class="hint">Should a station fall silent for good, draw a finger across it from left to right and it is struck from service in pencil. Draw back from right to left to restore it. Strikes are kept on this device alone, and nothing is erased from the log.</p>
   <div class="listwrap"><ul id="list"></ul><div class="loupe" id="loupe" aria-hidden="true"></div></div>
   <div class="tools"><button type="button" id="copy">Copy log rows</button><button type="button" id="reload">Refresh log</button></div>
   <div class="mode" id="mode"></div>
@@ -1508,7 +1520,8 @@ $('rows').addEventListener('click', e => { const p = e.target.closest('.pen'); i
 
 /* ---------- log ---------- */
 function drawList(){
- $('list').innerHTML = stations.map((s, i) => `<li><button type="button" data-i="${i}"><span>${esc(s.name)}</span><span>${esc(s.band)} ${esc(fmt(s.band, +s.khz))}</span><small>${s.country ? esc(s.country) + ' · ' : ''}${esc(s.url)}${s.discovered ? ' · logged ' + esc(s.discovered) : ''}</small></button></li>`).join('');
+ const struck = new Set(store.get('aetherear.struck', []));
+ $('list').innerHTML = stations.map((s, i) => `<li${struck.has(s.url) ? ' class="struck"' : ''}><button type="button" data-i="${i}"><svg class="strike" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" vector-effect="non-scaling-stroke" d="M1 12 C14 9 26 13 40 10 S66 12 80 9 S94 11 99 8"/></svg><span>${esc(s.name)}</span><span>${esc(s.band)} ${esc(fmt(s.band, +s.khz))}</span><small>${s.country ? esc(s.country) + ' · ' : ''}${esc(s.url)}${s.discovered ? ' · logged ' + esc(s.discovered) : ''}</small></button></li>`).join('');
  markList();
 }
 function markList(){ $('list').querySelectorAll('button').forEach(b => b.setAttribute('aria-current', stations[b.dataset.i] === current)); placeLoupe(); }
@@ -1520,7 +1533,40 @@ function placeLoupe(){
  l.style.top = (li.offsetTop - 3) + 'px'; l.style.height = (li.offsetHeight + 6) + 'px'; l.classList.add('on');
 }
 if (window.ResizeObserver) new ResizeObserver(() => placeLoupe()).observe($('list'));
-$('list').addEventListener('click', e => { const b = e.target.closest('button'); if (b) jump(stations[b.dataset.i]); });
+let swipeHush = 0;
+$('list').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (Date.now() < swipeHush) { e.preventDefault(); return; } jump(stations[b.dataset.i]); });
+/* a sideways swipe (finger or mouse drag) strikes a station out or restores it; it never tunes */
+{
+ let sw = null;
+ const end = () => { sw = null; };
+ $('list').addEventListener('pointerdown', e => {
+  const b = e.target.closest('li button');
+  if (!b || !e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
+  sw = {b, id: e.pointerId, x: e.clientX, y: e.clientY, on: false};
+ });
+ $('list').addEventListener('pointermove', e => {
+  if (!sw || e.pointerId !== sw.id) return;
+  const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+  if (!sw.on) {
+   if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { end(); return; }
+   if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.5) { sw.on = true; try { sw.b.setPointerCapture(e.pointerId); } catch (_) {} }
+  }
+  if (sw.on) e.preventDefault();
+ });
+ $('list').addEventListener('pointerup', e => {
+  if (!sw || e.pointerId !== sw.id) return;
+  const dx = e.clientX - sw.x, b = sw.b, wasOn = sw.on; end();
+  if (!wasOn) return;
+  swipeHush = Date.now() + 450;
+  if (Math.abs(dx) < 36) return;
+  const s = stations[b.dataset.i]; if (!s) return;
+  const set = new Set(store.get('aetherear.struck', []));
+  if (dx > 0) set.add(s.url); else set.delete(s.url);
+  store.set('aetherear.struck', [...set]);
+  b.parentNode.classList.toggle('struck', dx > 0);
+ });
+ $('list').addEventListener('pointercancel', end);
+}
 
 /* the needle hunts across the band, gears turning, then settles on the station */
 let sweepId = 0;
