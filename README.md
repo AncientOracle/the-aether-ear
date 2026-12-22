@@ -32,6 +32,19 @@ The set ships with these free public stations, so it plays out of the box. It st
 | Ella Swing & Big Band | Germany | Big band, swing |
 | Old Time Radio | United States | 1930s to 1950s radio shows |
 | Irie FM | Jamaica | Reggae |
+| Radio Parsifal 91.9 | Italy | Italian pop and Top 40 |
+| KCSN 88.5 Northridge | United States | College radio |
+| WNYU 89.1 New York University | United States | College radio, new music |
+| LAist 89.3 Pasadena | United States | Public radio, news and talk |
+| KCRW 89.9 Santa Monica | United States | Public radio, music and talk |
+| KSFS SF State | United States | College radio |
+| KUOM Radio K Minnesota | United States | College radio, indie |
+| KCSB 91.9 Santa Barbara | United States | College radio |
+| KGOU 106.3 Oklahoma | United States | Public radio |
+| WREK 91.1 Georgia Tech | United States | Student radio |
+| WKCR 89.9 Columbia | United States | Student radio, jazz |
+| WHRB 95.3 Harvard | United States | Student radio |
+| WVBR 93.5 Cornell | United States | Student radio, rock |
 
 Stations whose own terms say no to outside players are left out. Stations belong to their broadcasters. Streams can move or close; edit the `SEED` list in `index.html` to change them.
 

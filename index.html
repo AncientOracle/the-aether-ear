@@ -660,7 +660,7 @@ body.eink .lab .jspark{display:none}
   <div class="listwrap"><ul id="list"></ul><div class="loupe" id="loupe" aria-hidden="true"></div><div class="logmenu" id="logmenu" role="dialog" aria-label="Remove station" hidden><p id="logmenuq"></p><div><button type="button" class="del" id="logdel">Remove</button><button type="button" id="logkeep">Keep</button></div></div></div>
   <div class="tools"><button type="button" id="copy">Copy log rows</button><button type="button" id="reload">Refresh log</button><button type="button" id="restore" hidden>Restore removed stations</button></div>
   <div class="mode" id="mode"></div>
-  <div class="ver">Edition of 22 December 2026, tenth printing</div>
+  <div class="ver">Edition of 22 December 2026, eleventh printing</div>
  </section>
 </div>
 
@@ -698,7 +698,20 @@ const SEED = [
  {name:'AshiyaRadio',url:'https://s3.radio.co/sc8d895604/listen',band:'MW',khz:1360,country:'Japan',genre:'Jazz, bossa nova'},
  {name:'Ella Swing & Big Band',url:'https://stream.ella-radio.de/ella-swing-and-bigband/mp3-192/',band:'MW',khz:1480,country:'Germany',genre:'Big band, swing'},
  {name:'Old Time Radio',url:'https://kea.cdnstream.com/1893_128',band:'SW',khz:6550,country:'',genre:'Old-time radio, 1930s to 1950s shows'},
- {name:'Irie FM',url:'https://stream.iriefm.net:8008/stream',band:'SW',khz:11650,country:'Jamaica',genre:'Reggae'}
+ {name:'Irie FM',url:'https://stream.iriefm.net:8008/stream',band:'SW',khz:11650,country:'Jamaica',genre:'Reggae'},
+ {name:'Radio Parsifal 91.9 Pescara',url:'https://stream5.xdevel.com/audio0s976542-1302/stream/icecast.audio',band:'LW',khz:230,country:'Italy',genre:'Italian pop and Top 40, Abruzzo',discovered:'2026-12-22'},
+ {name:'KCSN 88.5 Northridge',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/KCSNFMAAC.aac',band:'MW',khz:540,country:'United States',genre:'College radio, the SoCal sound',discovered:'2026-12-22'},
+ {name:'WNYU 89.1 New York University',url:'https://www.wnyu-ice-cast-relay.com/wnyu.mp3',band:'MW',khz:575,country:'United States',genre:'College radio, new music',discovered:'2026-12-22'},
+ {name:'LAist 89.3 Pasadena',url:'https://laist.streamguys1.com/kpcc-mp3',band:'MW',khz:650,country:'United States',genre:'Public radio, news and talk',discovered:'2026-12-22'},
+ {name:'KCRW 89.9 Santa Monica',url:'https://streams.kcrw.com/kcrw_aac',band:'MW',khz:700,country:'United States',genre:'Public radio, music and talk',discovered:'2026-12-22'},
+ {name:'KSFS SF State',url:'https://us2.maindigitalstream.com/ssl/KSFS',band:'MW',khz:740,country:'United States',genre:'College radio, San Francisco State',discovered:'2026-12-22'},
+ {name:'KUOM Radio K Minnesota',url:'https://radiok.broadcasttool.stream/play_256',band:'MW',khz:830,country:'United States',genre:'College radio, indie',discovered:'2026-12-22'},
+ {name:'KCSB 91.9 Santa Barbara',url:'https://kcsb.streamguys1.com/live',band:'MW',khz:880,country:'United States',genre:'College radio, UC Santa Barbara',discovered:'2026-12-22'},
+ {name:'KGOU 106.3 Oklahoma',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/KGOUFM_64.mp3',band:'MW',khz:1010,country:'United States',genre:'Public radio, University of Oklahoma',discovered:'2026-12-22'},
+ {name:'WREK 91.1 Georgia Tech',url:'https://streaming.wrek.org/main/128kb.mp3',band:'MW',khz:1060,country:'United States',genre:'Student radio, eclectic',discovered:'2026-12-22'},
+ {name:'WKCR 89.9 Columbia',url:'https://wkcr.streamguys1.com/live',band:'MW',khz:1190,country:'United States',genre:'Student radio, jazz and more',discovered:'2026-12-22'},
+ {name:'WHRB 95.3 Harvard',url:'https://stream.whrb.org/whrb-mp3',band:'MW',khz:1250,country:'United States',genre:'Student radio, classical, jazz and more',discovered:'2026-12-22'},
+ {name:'WVBR 93.5 Cornell',url:'https://streaming.live365.com/a25496',band:'MW',khz:1420,country:'United States',genre:'Student radio, rock',discovered:'2026-12-22'}
 ].map(s => ({discovered:'2026-12-20', notes:'Built-in station', ...s}));
 /* former built-in stations whose own terms don't allow outside players; dropped from logs saved by older editions */
 const RETIRED = ['https://cast2.asurahosting.com/proxy/1940sradio/stream', 'https://stream.live.vc.bbcmedia.co.uk/bbc_world_service'];
