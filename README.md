@@ -30,12 +30,10 @@ The set ships with these free public stations, so it plays out of the box. It st
 | JAZZ.FM91 | Canada | Jazz |
 | AshiyaRadio | Japan | Jazz, bossa nova |
 | Ella Swing & Big Band | Germany | Big band, swing |
-| Old Time Radio | not known | 1930s to 1950s radio shows |
-| Pumpkin FM 1940s | not known | 1940s music and broadcasts |
+| Old Time Radio | United States | 1930s to 1950s radio shows |
 | Irie FM | Jamaica | Reggae |
-| BBC World Service | United Kingdom | World news, talk |
 
-Stations belong to their broadcasters. Streams can move or close; edit the `SEED` list in `index.html` to change them.
+Stations whose own terms say no to outside players are left out. Stations belong to their broadcasters. Streams can move or close; edit the `SEED` list in `index.html` to change them.
 
 ## Set it up (about five minutes, on a computer)
 
