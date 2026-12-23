@@ -157,7 +157,7 @@ body.cabinet .works .ctl{gap:calc(6px + min(40vw,270px) * .08)}
 .lbl{display:flex;flex-direction:column;justify-content:center;align-items:center;font:700 15px/1 "Cormorant SC",serif;color:var(--ink);opacity:.55;border-right:1px solid rgba(42,26,14,.35)}
 .lbl small{font:500 10px/1.2 "Cormorant SC",serif;margin-top:2px}
 .lbl.cur{opacity:1}
-.scale{position:relative;--L:2;height:calc(clamp(126px,26vw,142px) + max(0px,(var(--L) - 2) * 14px));margin:0 14px;border-bottom:1px solid rgba(42,26,14,.25)}
+.scale{position:relative;--L:2;height:calc(clamp(126px,26vw,142px) + 8px + max(0px,(var(--L) - 2) * 14px));margin:0 14px;border-bottom:1px solid rgba(42,26,14,.25)}
 .scale:last-child{border-bottom:0}
 .scale .ticks{position:absolute;left:0;right:0;bottom:calc(var(--L) * 14px + 2px);height:10px;border-top:1.5px solid var(--ink);
  background:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 10%),repeating-linear-gradient(90deg,rgba(42,26,14,.6) 0 1px,transparent 1px 2%);background-size:100% 10px,100% 5px;background-repeat:no-repeat;opacity:.8}
@@ -977,9 +977,10 @@ async function fetchMeta(s){
 function shortName(n){
  let t = String(n || '').trim();
  if (/^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,6}$/i.test(t)) { const parts = t.toLowerCase().split('.').slice(0, -1).filter(p => !/^(www|stream|streams|live|radio|ice|icecast|cast|listen|s\d+)$/.test(p)); t = parts.sort((a, b) => b.length - a.length)[0] || t; t = t.charAt(0).toUpperCase() + t.slice(1); }
+ if (/^[KW][A-Z]{3}\b/.test(t)) return t.split(/\s+/)[0];
  t = t.replace(/\s+\d{2,4}(\.\d)?\b.*$/, '').replace(/^the\s+/i, '').replace(/^radio\s+(?=\S)/i, '').replace(/\s+radio$/i, '').replace(/([a-z])Radio$/, '$1');
  let w = t.split(/\s+/);
- while (w.length > 1 && w.join(' ').length > 14) w.pop();
+ while (w.length > 1 && (w.join(' ').length > 14 || /^[&+\-]$/.test(w[w.length - 1]))) w.pop();
  return w.join(' ') || String(n || '');
 }
 function drawDial(){
