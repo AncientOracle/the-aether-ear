@@ -592,6 +592,17 @@ body.eink .lab .jspark{display:none}
 .leyarc.zap path{animation:leyzap .34s ease-out}
 @keyframes leyzap{0%{opacity:0}7%{opacity:1}22%{opacity:.75}30%{opacity:1}100%{opacity:0}}
 body.eink .leyarc{display:none}
+/* the strike when the set locks on to a station: a bolt from each copper tower's crown to the nameplate, whose lettering glows orange for a moment */
+.platezap{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:30}
+.platezap path{fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.platezap .glow{stroke:#a8dcff;stroke-width:3.4;filter:url(#labGlow)}
+.platezap .core{stroke:#f6fbff;stroke-width:1.3}
+.platezap .twig{stroke:#d8efff;stroke-width:.8}
+.platezap g.zap path{animation:pzap .46s ease-out}
+@keyframes pzap{0%{opacity:0}6%{opacity:1}16%{opacity:.35}26%{opacity:1}100%{opacity:0}}
+.plate.struck{animation:plateglow 1.4s ease-out}
+@keyframes plateglow{0%{color:#3a2606}8%,45%{color:#ff7a12;text-shadow:0 0 6px #ff9a30,0 0 14px #ff6a00,0 1px 0 rgba(255,240,190,.6)}100%{color:#3a2606}}
+body.eink .platezap{display:none}body.eink .plate.struck{animation:none}
 
 /* the programme readout: a fixed row of smaller drums, like the country window */
 .gdr{padding:4px 14px;flex:1 1 auto;width:100%;box-sizing:border-box}
@@ -1196,12 +1207,12 @@ function setWorm(kind, v){
  g.rot.setAttribute('transform', `rotate(${deg.toFixed(1)})`); g.rot.style.transform = `rotate(${deg.toFixed(1)}deg)`;
  g.slide.style.transform = `translateX(${(-(deg * .75) % 54).toFixed(1)}px)`;
 }
-var heatLevel = 0, plateTurn = 0, lastSig = 0;
+var heatLevel = 0, plateTurn = 0, lastSig = 0, heatSpike = 0;
 function setHeat(){
  const bi = {LW: 0, MW: 1, SW: 2}[band] || 0;
  const h = on ? .12 + .78 * ((bi + x) / 3) + (current ? 0 : .04) : 0;
  heatLevel = Math.min(1, h);
- setWorm('T', heatLevel);
+ setWorm('T', on && performance.now() < heatSpike ? .97 : heatLevel);   /* a strike throws the needle into the red for a moment */
  $('therm').style.setProperty('--heat', Math.min(1, h).toFixed(3));
  $('therm').title = 'Set temperature: ' + (on ? Math.round(40 + h * 80) + '°C' : 'cold');
 }
@@ -1224,7 +1235,7 @@ function update(fromGesture){
   current = locked;
   clearTimeout(settle);
   $('radio').classList.toggle('locked', !!locked); $('radio').classList.remove('stalled');
-  if (locked) { if (fromGesture) tuneTo(locked); else settle = setTimeout(() => tuneTo(locked), 250); showCountry(locked.country); showDate(locked.discovered); describe(locked); fetchMeta(locked); }
+  if (locked) { if (window.plateStrike) plateStrike(); if (fromGesture) tuneTo(locked); else settle = setTimeout(() => tuneTo(locked), 250); showCountry(locked.country); showDate(locked.discovered); describe(locked); fetchMeta(locked); }
   else {
    if (searching) au.muted = true; else au.pause();
    $('now').textContent = !on ? 'Switch on to listen' : searching ? 'Hunting for the signal…' : 'Searching the band…';
@@ -1367,7 +1378,7 @@ const sunG = $('sun'), carG = $('carrier'), plG = [...document.querySelectorAll(
  const jspark = `<svg class="jspark" viewBox="0 0 91 178" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g class="jarc"><path class="arc a1" d="${sparkPath(0)}"/><path class="arc a2" d="${sparkPath(1)}"/></g></svg>`;
  const lab = (cls, h, w, vh, body, x, ra) => { const key = cls.split(' ')[0], ph = (PHOTO[key] || '').length > 40 ? PHOTO[key] : '';
   return `<span class="lab ${cls}${x ? ' x' : ''}${ph ? ' hasimg' : ''}" data-h="${h}" data-ar="${(w / vh).toFixed(4)}" style="height:calc(${h}% * var(--k,1));aspect-ratio:${w}/${vh}${ra ? `;--ra:${ra}` : ''}">${ra ? `<span class="refl">${shell}</span>` : ''}${SV(w, vh, body)}${ph ? `<img class="labimg" src="${ph}" alt="">` : ''}${ph && key === 'jacob' ? jspark : ''}</span>`; };
- /* the copper towers at each end: a wound column under a brass ring crown with a ball finial, where the sparks leave from */
+ /* the copper towers at each end: a wound column under a brass ring crown with a ball finial, where the strikes leave from */
  const coil = () => { let t = ''; for (let y = 42; y < 110; y += 2.4) t += `<path class="wind" d="M9 ${y.toFixed(1)}Q18 ${(y + 1.6).toFixed(1)} 27 ${y.toFixed(1)}"/>`;
   return `<rect class="cu" x="9" y="40" width="18" height="72" rx="2"/>${t}<rect class="br" x="6" y="34" width="24" height="7" rx="1.5"/><rect class="br" x="6" y="110" width="24" height="7" rx="1.5"/>
   <path class="rodb" d="M18 34V22"/><ellipse class="br ring" cx="18" cy="18" rx="16" ry="6"/><ellipse class="ringhole" cx="18" cy="16.6" rx="7.5" ry="2.1"/><path class="ringhl" d="M5 16.4Q18 9.6 31 16.4"/>
@@ -1463,6 +1474,38 @@ const sunG = $('sun'), carG = $('carrier'), plG = [...document.querySelectorAll(
    setTimeout(tick, (2.4 - q * 1.1) * 1000 * (.8 + Math.random() * 1.2));
   };
   setTimeout(tick, 1500);
+ }
+ /* the strike when the set locks on to a station: a bolt from each copper tower's crown down to the nameplate,
+    the lettering glows orange for a moment and the temperature needle swings into the red, then all settles back */
+ {
+  const NS = 'http://www.w3.org/2000/svg', radio = $('radio'), plate = document.querySelector('.band .plate'), zap = document.createElementNS(NS, 'svg');
+  zap.setAttribute('class', 'platezap'); zap.setAttribute('aria-hidden', 'true');
+  zap.innerHTML = [0, 1].map(() => '<g><path class="glow"/><path class="core"/><path class="twig"/></g>').join('');
+  radio.appendChild(zap);
+  const towers = [...row.querySelectorAll(':scope > .lab.coil')];
+  const calm = () => document.body.classList.contains('eink') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const bolt = (ax, ay, bx, by, n, jag) => { let d = `M${ax.toFixed(1)} ${ay.toFixed(1)}`; const dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1, px = -dy / L, py = dx / L, pts = [];
+   for (let i = 1; i < n; i++) { const t = i / n, j = (Math.random() * 2 - 1) * jag, x = ax + dx * t + px * j, y = ay + dy * t + py * j; pts.push([x, y]); d += `L${x.toFixed(1)} ${y.toFixed(1)}`; }
+   return {d: d + `L${bx.toFixed(1)} ${by.toFixed(1)}`, pts}; };
+  const strike = i => {
+   const t = towers[i]; if (!t || !t.offsetWidth || !plate.offsetWidth) return;
+   const o = radio.getBoundingClientRect(), r = t.getBoundingClientRect(), p = plate.getBoundingClientRect();
+   /* from the crown's ball (the drawing is 36 by 120; the ball sits at 18, 4) to the near end of the nameplate's top edge */
+   const sx = r.left + r.width / 2 - o.left, sy = r.top + r.height * (4 / 120) - o.top;
+   const tx = (i ? p.right - p.width * (.08 + Math.random() * .12) : p.left + p.width * (.08 + Math.random() * .12)) - o.left, ty = p.top + p.height * .15 - o.top;
+   const L = Math.hypot(tx - sx, ty - sy), main = bolt(sx, sy, tx, ty, 14, Math.max(2, L * .06)), k = main.pts[4 + Math.floor(Math.random() * 5)];
+   const twig = bolt(k[0], k[1], k[0] + (Math.random() - .5) * L * .3, k[1] + L * (.06 + Math.random() * .1), 4, Math.max(1.2, L * .025));
+   const grp = zap.children[i];
+   grp.querySelector('.glow').setAttribute('d', main.d); grp.querySelector('.core').setAttribute('d', main.d); grp.querySelector('.twig').setAttribute('d', twig.d);
+   grp.classList.remove('zap'); void grp.getBoundingClientRect(); grp.classList.add('zap');
+  };
+  window.plateStrike = () => {
+   if (!radio.classList.contains('on') || calm() || document.hidden || towers.length < 2) return;
+   strike(0); setTimeout(() => strike(1), 110);
+   plate.classList.remove('struck'); void plate.offsetWidth; plate.classList.add('struck');
+   heatSpike = performance.now() + 1000; setHeat();
+   setTimeout(() => { heatSpike = 0; setHeat(); }, 1050);
+  };
  }
  /* size the bench in pixels from the window's own height (percent heights inside the window's grid
     don't resolve in every browser, which left the bench at nothing), then shrink it evenly to fit */
