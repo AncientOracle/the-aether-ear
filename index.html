@@ -1757,8 +1757,10 @@ function adopt(list){
  const u = current && current.url;
  rawList = list; const g = gone(), old = new Set(RETIRED.map(norm));
  const have = new Set(list.map(t => norm(t.url)));
+ /* a built-in station always sits where the dial's labels expect it, whatever an older saved log says */
+ const seedAt = new Map(SEED.map(t => [norm(t.url), t]));
  /* built-in stations are always on the dial, even when the log doesn't list them */
- stations = list.concat(SEED.filter(t => !have.has(norm(t.url)))).filter(s => !g.has(norm(s.url)) && !(old.has(norm(s.url)) && /built-in/i.test(s.notes || ''))).map(s => ({...s, khz: +s.khz || 0, band: s.band || 'SW'}));
+ stations = list.concat(SEED.filter(t => !have.has(norm(t.url)))).filter(s => !g.has(norm(s.url)) && !(old.has(norm(s.url)) && /built-in/i.test(s.notes || ''))).map(s => { const b = seedAt.get(norm(s.url)); return b ? {...s, band: b.band, khz: b.khz} : {...s, khz: +s.khz || 0, band: s.band || 'SW'}; });
  $('restore').hidden = !g.size;
  current = u ? stations.find(t => norm(t.url) === norm(u)) || null : null;
  drawDial(); drawList(); update(false);
