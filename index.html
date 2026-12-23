@@ -8,7 +8,7 @@
 <title>The Aether Ear</title>
 <script src="art-pack.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Limelight&family=Cormorant+SC:wght@500;700&family=Special+Elite&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Limelight&family=Cormorant+SC:wght@500;700&family=Special+Elite&family=Pinyon+Script&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--room:#140d08;--wood:#5e2416;--wood2:#3a140b;--brass:#c9a24a;--brass2:#7d5f1f;--ink:#2a1a0e;--glass:#f2dfae;--lamp:#ffcf6b;--red:#b3261e;--paper:#efe4c8}
 *{box-sizing:border-box;min-width:0}
@@ -76,7 +76,7 @@ body.eink .eye div{background:#fff!important;border:3px solid #000}
 body.eink .plan .ring,body.eink .plan .sun,body.eink .plan .pl{fill:#fff;stroke:#000;stroke-width:1.4}
 body.eink .plan .arm{stroke:#000;stroke-width:3}body.eink .plan .hub{fill:#fff;stroke:#000}body.eink .plan .jewel{fill:#000}
 body.eink .land{fill:#fff;stroke:#000;stroke-width:.8}body.eink .grat{stroke:#000;stroke-opacity:.25}
-body.eink .rail,body.eink .rod,body.eink .slider,body.eink .ring,body.eink .bezel{fill:#fff;stroke:#000}body.eink .tick,body.eink .reng{stroke:#000}body.eink .ruby{fill:#000;stroke:#000}body.eink .rnum{fill:#000}body.eink .gleam,body.eink .rivet{display:none}
+body.eink .rail,body.eink .rod,body.eink .slider,body.eink .ring,body.eink .bezel{fill:#fff;stroke:#000}body.eink .tick,body.eink .reng{stroke:#000}body.eink .ruby{fill:#000;stroke:#000}body.eink .rnum{fill:#000}body.eink .dragons{fill:#000;opacity:.7}body.eink .gleam,body.eink .rivet{display:none}
 body.eink .lever button[aria-pressed=true]{background:#000!important;color:#fff!important}
 body.eink .hatch span{background:#fff!important;border:2px solid #000;color:#000}
 body.eink .bay.open .hatch{display:none}
@@ -262,6 +262,7 @@ body.eink .rose .rring{stroke:#000;stroke-opacity:1}body.eink .rose .rdark,body.
 .locator .ring{fill:none;stroke:url(#brassG);stroke-width:1.5}.locator .ringe{fill:none;stroke:#5a3a14;stroke-width:.25}.locator .reng{stroke:#5a3a14;stroke-width:.35}
 .locator .bezel{fill:none;stroke:#c9a24a;stroke-width:.9;stroke-dasharray:.6 1.5;transform-box:fill-box;transform-origin:center}
 .radio.on .locator .bezel{animation:bezel 24s linear infinite}@keyframes bezel{to{transform:rotate(360deg)}}
+.locator .dragons{font:400 7.2px 'Pinyon Script',cursive;fill:#6b4420;opacity:.55;text-anchor:middle;letter-spacing:.1px}
 .locator .ruby{fill:url(#rubyG);stroke:#5a0d08;stroke-width:.3}.locator .gleam{fill:#fff;opacity:.75}
 .radio.on .locator .ruby{filter:drop-shadow(0 0 1.6px rgba(255,60,40,.95))}
 .locator #ship{visibility:hidden}.locator #ship.fly{visibility:visible}
@@ -860,6 +861,8 @@ const P = (lon, lat) => [(+lon + 180).toFixed(1), (80 - lat).toFixed(1)];
 $('map').innerHTML = [30,60,90,120,150,180,210,240,270,300,330].map(x => `<line class="grat" x1="${x}" y1="0" x2="${x}" y2="140"/>`).join('') +
  [20,50,80,110].map(y => `<line class="grat" x1="0" y1="${y}" x2="360" y2="${y}"/>`).join('') +
  LAND.map(l => `<polygon class="land" points="${l.split(' ').map(pt => P(...pt.split(',')).join(',')).join(' ')}"/>`).join('') + ROSE +
+ /* the empty southern ocean below the cape, marked the old way */
+ '<text class="dragons" x="203" y="129" transform="rotate(-4 203 129)">Here there be dragons</text>' +
  '<defs><linearGradient id="brassG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3dc94"/><stop offset=".45" stop-color="#c9a24a"/><stop offset="1" stop-color="#7a5a22"/></linearGradient>' +
  '<radialGradient id="rubyG" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff8a7a"/><stop offset=".35" stop-color="#d0202a"/><stop offset="1" stop-color="#5a0610"/></radialGradient></defs>' +
  '<rect class="rail" x="0" y="0" width="360" height="6.4"/><rect class="rail" x="0" y="0" width="6.4" height="140"/>' +
