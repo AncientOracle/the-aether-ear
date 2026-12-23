@@ -670,7 +670,7 @@ body.eink .leyarc{display:none}
   <div class="listwrap"><ul id="list"></ul><div class="loupe" id="loupe" aria-hidden="true"></div><div class="logmenu" id="logmenu" role="dialog" aria-label="Remove station" hidden><p id="logmenuq"></p><div><button type="button" class="del" id="logdel">Remove</button><button type="button" id="logkeep">Keep</button></div></div></div>
   <div class="tools"><button type="button" id="copy">Copy log rows</button><button type="button" id="reload">Refresh log</button><button type="button" id="restore" hidden>Restore removed stations</button></div>
   <div class="mode" id="mode"></div>
-  <div class="ver">Edition of 23 December 2026, sixteenth printing</div>
+  <div class="ver">Edition of 23 December 2026, seventeenth printing</div>
  </section>
 </div>
 
@@ -975,13 +975,76 @@ function describe(s){
  const m = meta[norm(s.url)] || {};
  const g = (s.genre || m.genre || '').split(/[,;/]/).map(x => x.trim()).filter(Boolean);
  showGenre(g.length ? g[0] : '');
- setTape([m.name || s.name, g.join(', '), m.title ? 'Now playing: ' + m.title : '', m.description, s.country ? 'Received from ' + s.country : '', fmt(s.band, s.khz) + ' · ' + metres(s.khz)]);
+ const song = songs[norm(s.url)];
+ setTape([m.name || s.name, g.join(', '), song ? 'Now playing: ' + song : '', m.description, s.country ? 'Received from ' + s.country : '', fmt(s.band, s.khz) + ' · ' + metres(s.khz)]);
+}
+/* now playing: the song (or programme) a station sends, read only where the station makes it public;
+   added to the ticker after the station's own feed, and left out when nothing is sent */
+const songs = {}, songMiss = {}, songSeen = {};
+const SONG_FEEDS = {
+ 'https://kexp.streamguys1.com/kexp160.aac': ['https://api.kexp.org/v2/plays/?limit=1&format=json', j => { const r = (j.results || [])[0]; return r && r.play_type === 'trackplay' ? [r.artist, r.song].filter(Boolean).join(' - ') : ''; }],
+ 'https://streams.kcrw.com/kcrw_aac': ['https://tracklist-api.kcrw.com/Simulcast/all/1', j => { const r = (j || [])[0]; return r && r.title && !/^\[.*\]$/.test(r.title) ? [r.artist, r.title].filter(Boolean).join(' - ') : ''; }],
+ 'https://s3.radio.co/sc8d895604/listen': ['https://public.radio.co/stations/sc8d895604/status', j => (j.current_track || {}).title || ''],
+ 'https://playerservices.streamtheworld.com/api/livestream-redirect/kcsnfmaac.aac': ['https://np.tritondigital.com/public/nowplaying?mountName=KCSNFMAAC&numberToFetch=1&eventType=track', null]
+};
+const quiet = ms => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
+function cleanSong(t){
+ t = String(t || '').replace(/\s+/g, ' ').replace(/^[\s\-–·]+|[\s\-–·]+$/g, '').trim();
+ return !t || /you are listening to|^unknown$|^untitled$|^n\/a$/i.test(t) ? '' : t.slice(0, 160);
+}
+async function songOf(url){
+ const k = norm(url);
+ if (songMiss[k] >= 3 && !songSeen[k] && !SONG_FEEDS[k]) return ''; /* a station that has never sent a title: stop asking after three tries */
+ let t = '';
+ const feed = SONG_FEEDS[k];
+ if (feed) {
+  try {
+   const r = await fetch(feed[0], {signal: quiet(8000)});
+   if (feed[1]) t = feed[1](await r.json());
+   else { const x = new DOMParser().parseFromString(await r.text(), 'text/xml'), q = n => (x.querySelector(`property[name="${n}"]`) || {}).textContent || ''; t = [q('track_artist_name'), q('cue_title')].filter(Boolean).join(' - '); }
+  } catch(e){}
+ } else {
+  const u = new URL(url), skip = /^(m|ssl|stream|streams|srgssr|live|play|listen|mp3|aac|ogg|\d+k?|mp3_\d+|\d+kb\.mp3)$/i;
+  const keys = u.pathname.split('/').map(x => x.replace(/\.(mp3|aac|ogg)$/i, '')).filter(x => x.length > 1 && !skip.test(x));
+  try {
+   const r = await fetch(u.origin + '/status-json.xsl', {signal: quiet(8000)});
+   let src = (await r.json()).icestats.source; src = Array.isArray(src) ? src : src ? [src] : [];
+   const exact = src.filter(x => { try { return new URL(x.listenurl).pathname === u.pathname; } catch(e){ return false; } });
+   const near = exact.length ? exact : keys.length ? src.filter(x => keys.every(w => String(x.listenurl || '').toLowerCase().includes(w.toLowerCase()))) : [];
+   const tally = {}; near.forEach(x => { const c = cleanSong(x.title || x.yp_currently_playing); if (c) tally[c] = (tally[c] || 0) + 1; });
+   t = Object.keys(tally).sort((a, b) => tally[b] - tally[a])[0] || '';
+  } catch(e){}
+  if (!t) {
+   try {
+    const r = await fetch(url, {headers: {'Icy-MetaData': '1'}, signal: quiet(10000)}), mi = +r.headers.get('icy-metaint');
+    if (mi && r.body) {
+     const rd = r.body.getReader(); let buf = new Uint8Array(0);
+     while (buf.length < mi + 4081) {
+      const {value, done} = await rd.read(); if (done) break;
+      const n = new Uint8Array(buf.length + value.length); n.set(buf); n.set(value, buf.length); buf = n;
+      if (buf.length > mi && buf.length >= mi + 1 + buf[mi] * 16) break;
+     }
+     rd.cancel().catch(() => {});
+     if (buf.length > mi) {
+      const raw = buf.slice(mi + 1, mi + 1 + buf[mi] * 16);
+      let txt = new TextDecoder('utf-8').decode(raw); if (txt.includes('\uFFFD')) txt = new TextDecoder('latin1').decode(raw);
+      const hit = txt.match(/StreamTitle='(.*?)';/s); if (hit) t = hit[1];
+     }
+    } else if (r.body) r.body.cancel().catch(() => {});
+   } catch(e){}
+  }
+ }
+ t = cleanSong(t);
+ if (t) songSeen[k] = true;
+ songMiss[k] = t ? 0 : (songMiss[k] || 0) + 1;
+ return t;
 }
 let metaTimer = 0;
 async function fetchMeta(s){
  clearTimeout(metaTimer);
  if (!on || current !== s) return;
  try { const m = await api.info(s.url); if (m && Object.keys(m).length) meta[norm(s.url)] = m; } catch(e){}
+ try { const t = await songOf(s.url); if (t) songs[norm(s.url)] = t; else delete songs[norm(s.url)]; } catch(e){}
  if (current === s) { describe(s); metaTimer = setTimeout(() => fetchMeta(s), 30000); }
 }
 
