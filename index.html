@@ -726,7 +726,7 @@ body.eink .platezap{display:none}body.eink .plate.struck{animation:none}
   <div class="listwrap"><ul id="list"></ul><div class="loupe" id="loupe" aria-hidden="true"></div><div class="logmenu" id="logmenu" role="dialog" aria-label="Remove station" hidden><p id="logmenuq"></p><div><button type="button" class="del" id="logdel">Remove</button><button type="button" id="logkeep">Keep</button></div></div></div>
   <div class="tools"><button type="button" id="copy">Copy log rows</button><button type="button" id="reload">Refresh log</button><button type="button" id="restore" hidden>Restore removed stations</button></div>
   <div class="mode" id="mode"></div>
-  <div class="ver">Edition of 23 December 2026, nineteenth printing</div>
+  <div class="ver">Edition of 23 December 2026, twentieth printing</div>
  </section>
 </div>
 
@@ -927,7 +927,7 @@ function pinAt(x, y){ $('pinx').style.transform = $('pin').style.transform = `tr
    <circle class="brass" cx="16.6" cy="0" r="1.1"/>
    <rect class="gond" x="-6" y="7.4" width="12" height="3.2" rx="1"/><circle class="win" cx="-2.5" cy="9" r=".55"/><circle class="win" cx="0" cy="9" r=".55"/><circle class="win" cx="2.5" cy="9" r=".55"/>
    <rect class="brass" x="-5.6" y="5.6" width="1.4" height="2.2"/>
-   <path class="rig" d="M-6 9H-8.6"/><g class="prop" transform="translate(-8.8 9)"><rect class="brass blade" x="-.35" y="-2.4" width=".7" height="4.8" rx=".35"/></g><circle class="brass" cx="-8.8" cy="9" r=".5"/>
+   <path class="rig" d="M-16.8 0H-21.4"/><g class="prop" transform="translate(-21.6 0)"><g class="blade"><path class="brass" d="M0 0C-.9 -1.6 -.8 -4.6 0 -5.4C.8 -4.6 .9 -1.6 0 0ZM0 0C-.9 1.6 -.8 4.6 0 5.4C.8 4.6 .9 1.6 0 0Z"/></g></g><circle class="brass" cx="-21.6" cy="0" r=".9"/>
   </g></g>`);
  const ship = $('ship'), body = ship.querySelector('.body'), blade = ship.querySelector('.blade'), puffs = [...map.querySelectorAll('.puff')];
  let flying = false;
@@ -949,17 +949,19 @@ function pinAt(x, y){ $('pinx').style.transform = $('pin').style.transform = `tr
   if (flying || document.hidden || document.body.classList.contains('eink') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
   flying = true;
   const dir = Math.random() < .5 ? 1 : -1, y0 = 24 + Math.random() * 40, T = 16000, t0 = performance.now(), live = [];
-  let lastPuff = 0, k = 0;
+  let nextPuff = t0 + 900 + Math.random() * 1600, burst = 0, k = 0;
   body.setAttribute('transform', `scale(${dir * .85} .85)`); ship.classList.add('fly');
   const step = now => {
    const p = (now - t0) / T, t = (now - t0) / 1000;
    if (p >= 1) { ship.classList.remove('fly'); puffs.forEach(c => c.style.opacity = 0); flying = false; return; }
-   const x = dir > 0 ? -30 + p * 420 : 390 - p * 420, y = y0 + 2.2 * Math.sin(t * 1.3) + .8 * Math.sin(t * 3.1), r = 3 * Math.cos(t * 1.3) * dir;
+   const x = dir > 0 ? -30 + p * 420 : 390 - p * 420, y = y0 + 1.3 * Math.sin(t * .45), r = .9 * Math.cos(t * .45) * dir;
    ship.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${r.toFixed(2)})`);
-   blade.setAttribute('transform', `scale(1 ${Math.cos(t * 38).toFixed(3)})`);
-   if (now - lastPuff > 520) { lastPuff = now; live[k % puffs.length] = {c: puffs[k % puffs.length], x: x - dir * 4.2, y: y + 4.6, b: now}; k++; }
-   live.forEach(q => { if (!q) return; const a = (now - q.b) / 1800; if (a > 1) { q.c.style.opacity = 0; return; }
-    q.c.setAttribute('cx', (q.x - dir * a * 6).toFixed(2)); q.c.setAttribute('cy', (q.y - a * 5).toFixed(2)); q.c.setAttribute('r', (.8 + a * 2.6).toFixed(2)); q.c.style.opacity = (.85 * (1 - a)).toFixed(2); });
+   blade.setAttribute('transform', `scale(1 ${Math.cos(t * 32).toFixed(3)})`);
+   /* now and then a little burp of steam: two or three puffs together, then a quiet glide */
+   if (now >= nextPuff) { live[k % puffs.length] = {c: puffs[k % puffs.length], x: x - dir * 4.2, y: y + 4.6, b: now}; k++;
+    if (++burst < 2 + Math.round(Math.random())) nextPuff = now + 130; else { burst = 0; nextPuff = now + 2200 + Math.random() * 2600; } }
+   live.forEach(q => { if (!q) return; const a = (now - q.b) / 2300; if (a > 1) { q.c.style.opacity = 0; return; }
+    q.c.setAttribute('cx', (q.x - dir * a * 7).toFixed(2)); q.c.setAttribute('cy', (q.y - a * 6).toFixed(2)); q.c.setAttribute('r', (.9 + a * 3.2).toFixed(2)); q.c.style.opacity = (.8 * (1 - a)).toFixed(2); });
    requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
