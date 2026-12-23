@@ -168,7 +168,8 @@ body.cabinet .works .ctl{gap:calc(6px + min(40vw,270px) * .08)}
 .pen{position:absolute;--k:0;bottom:calc((var(--L) - 1 - var(--k)) * 14px);white-space:nowrap;font:10px/13px "Special Elite",monospace;color:var(--red);cursor:pointer;padding:0 2px;transform:translateX(-50%)}
 .pen.l{transform:none}.pen.r{transform:translateX(-100%)}
 .pen::before{content:"";position:absolute;left:var(--lead,50%);top:calc(-3px - var(--k) * 14px);width:1px;height:calc(3px + var(--k) * 14px);background:var(--red);opacity:.7}
-.scale.dim .city,.scale.dim .pen,.scale.dim .pip{opacity:.35}
+.seam{position:absolute;top:6px;bottom:calc(var(--L) * 14px + 2px);border-left:1px dashed rgba(42,26,14,.5);pointer-events:none}
+.scale.dim .city,.scale.dim .pen,.scale.dim .pip,.scale.dim .seam{opacity:.35}
 .needle{position:absolute;top:-4px;bottom:-2px;width:3px;margin-left:-1.5px;background:linear-gradient(180deg,#5a0c08,#c8241a 20%,#c8241a 80%,#5a0c08);box-shadow:0 0 6px rgba(120,10,5,.6),2px 0 3px rgba(0,0,0,.35);pointer-events:none;transition:left .08s linear}
 .readout{display:flex;justify-content:space-between;gap:10px;margin:14px 0 0 56px;padding-right:4px;font:13px/1.2 "Special Elite",monospace;color:var(--ink)}
 .readout b{font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -661,7 +662,7 @@ body.eink .lab .jspark{display:none}
   <div class="listwrap"><ul id="list"></ul><div class="loupe" id="loupe" aria-hidden="true"></div><div class="logmenu" id="logmenu" role="dialog" aria-label="Remove station" hidden><p id="logmenuq"></p><div><button type="button" class="del" id="logdel">Remove</button><button type="button" id="logkeep">Keep</button></div></div></div>
   <div class="tools"><button type="button" id="copy">Copy log rows</button><button type="button" id="reload">Refresh log</button><button type="button" id="restore" hidden>Restore removed stations</button></div>
   <div class="mode" id="mode"></div>
-  <div class="ver">Edition of 23 December 2026, twelfth printing</div>
+  <div class="ver">Edition of 23 December 2026, thirteenth printing</div>
  </section>
 </div>
 
@@ -671,10 +672,13 @@ body.eink .lab .jspark{display:none}
 {
 const $ = id => document.getElementById(id);
 const BANDS = {LW:{lo:150,hi:285,sub:'Long'},MW:{lo:520,hi:1610,sub:'Medium'},SW:{lo:5900,hi:18000,sub:'Short'}};
+/* each band runs America on the left, a dashed seam, then the rest of the world; the cities
+   printed on the glass are where the logged stations really broadcast from */
+const SEAM = {LW: 180, MW: 1110, SW: 10600};
 const PRINT = {
- LW:[[160,'Hilversum'],[172,'Moskva'],[182,'Paris'],[191,'Berlin'],[200,'Droitwich'],[216,'Motala'],[224,'Warszawa'],[232,'Luxembourg'],[245,'Kalundborg'],[260,'Oslo'],[274,'Ankara']],
- MW:[[546,'Budapest'],[592,'Wien'],[638,'Praha'],[677,'Sottens'],[713,'Roma'],[740,'München'],[814,'Milano'],[877,'London'],[904,'Hamburg'],[995,'Hilversum'],[1059,'Bari'],[1185,'Toulouse'],[1303,'Gdańsk'],[1456,'Fécamp'],[1546,'Saarbrücken']],
- SW:[[5970,'Vatican'],[7220,'Madrid'],[9510,'Daventry'],[9940,'Lisboa'],[10335,'Bern'],[11885,'Paris'],[12190,'Moskva'],[15200,'Helsinki'],[17775,'Huizen']]
+ LW:[[162,'Chicago'],[195,'Basel'],[207,'Zürich'],[222,'Venezia'],[237,'Pescara'],[261,'Praha']],
+ MW:[[565,'Los Angeles'],[630,'Santa Barbara'],[670,'San Francisco'],[710,'Seattle'],[750,'Minneapolis'],[790,'Norman'],[830,'Austin'],[870,'New Orleans'],[910,'Atlanta'],[950,'Ithaca'],[1002,'New York'],[1055,'Cambridge'],[1170,'Toronto'],[1260,'Paris'],[1350,'Basel'],[1440,'Berlin'],[1540,'Ashiya']],
+ SW:[[6400,'Seattle'],[7600,'Eureka'],[8800,'New York'],[12600,'Ocho Rios'],[15400,'Kyoto']]
 };
 /* valve pictures: AI-generated with Canva. Leave these empty to use the drawn valves instead. */
 /* optional art pack: photographic valves, gears, watch movements and wood, loaded from Art.html
@@ -688,38 +692,38 @@ else { document.querySelector('.valves').classList.remove('photo'); document.que
 
 /* built-in stations: free, public https streams (each played in a browser when added) */
 const SEED = [
- {name:'The Kyoto Connection',url:'https://server.laradio.online:59009/live',band:'SW',khz:9590,country:'Japan',genre:'Ambient, new age'},
- {name:'Radio Swiss Classic',url:'https://stream.srg-ssr.ch/m/rsc_de/mp3_128',band:'LW',khz:175,country:'Switzerland',genre:'Classical'},
- {name:'WFMT Chicago',url:'https://wfmt.streamguys1.com/main-source',band:'LW',khz:207,country:'United States',genre:'Classical, opera'},
- {name:'Venice Classic Radio',url:'https://uk2.streamingpulse.com/ssl/vcr1',band:'LW',khz:252,country:'Italy',genre:'Classical'},
- {name:'Radio Swiss Jazz',url:'https://stream.srg-ssr.ch/m/rsj/mp3_128',band:'MW',khz:610,country:'Switzerland',genre:'Jazz'},
- {name:'TSF Jazz',url:'https://tsfjazz.ice.infomaniak.ch/tsfjazz-high.mp3',band:'MW',khz:780,country:'France',genre:'Jazz'},
- {name:'Jazz24',url:'https://knkx-live-a.edge.audiocdn.com/6285_128k',band:'MW',khz:950,country:'United States',genre:'Jazz, blues'},
- {name:'JAZZ.FM91',url:'https://jazzfm91.streamb.live/SB00009',band:'MW',khz:1130,country:'Canada',genre:'Jazz'},
- {name:'AshiyaRadio',url:'https://s3.radio.co/sc8d895604/listen',band:'MW',khz:1360,country:'Japan',genre:'Jazz, bossa nova'},
- {name:'Ella Swing & Big Band',url:'https://stream.ella-radio.de/ella-swing-and-bigband/mp3-192/',band:'MW',khz:1480,country:'Germany',genre:'Big band, swing'},
- {name:'Old Time Radio',url:'https://kea.cdnstream.com/1893_128',band:'SW',khz:6550,country:'',genre:'Old-time radio, 1930s to 1950s shows'},
- {name:'Irie FM',url:'https://stream.iriefm.net:8008/stream',band:'SW',khz:11650,country:'Jamaica',genre:'Reggae'},
- {name:'Radio Parsifal 91.9 Pescara',url:'https://stream5.xdevel.com/audio0s976542-1302/stream/icecast.audio',band:'LW',khz:230,country:'Italy',genre:'Italian pop and Top 40, Abruzzo',discovered:'2026-12-22'},
+ {name:'The Kyoto Connection',url:'https://server.laradio.online:59009/live',band:'SW',khz:15400,country:'Japan',genre:'Ambient, new age'},
+ {name:'Radio Swiss Classic',url:'https://stream.srg-ssr.ch/m/rsc_de/mp3_128',band:'LW',khz:195,country:'Switzerland',genre:'Classical'},
+ {name:'WFMT Chicago',url:'https://wfmt.streamguys1.com/main-source',band:'LW',khz:162,country:'United States',genre:'Classical, opera'},
+ {name:'Venice Classic Radio',url:'https://uk2.streamingpulse.com/ssl/vcr1',band:'LW',khz:222,country:'Italy',genre:'Classical'},
+ {name:'Radio Swiss Jazz',url:'https://stream.srg-ssr.ch/m/rsj/mp3_128',band:'MW',khz:1350,country:'Switzerland',genre:'Jazz'},
+ {name:'TSF Jazz',url:'https://tsfjazz.ice.infomaniak.ch/tsfjazz-high.mp3',band:'MW',khz:1260,country:'France',genre:'Jazz'},
+ {name:'Jazz24',url:'https://knkx-live-a.edge.audiocdn.com/6285_128k',band:'MW',khz:710,country:'United States',genre:'Jazz, blues'},
+ {name:'JAZZ.FM91',url:'https://jazzfm91.streamb.live/SB00009',band:'MW',khz:1170,country:'Canada',genre:'Jazz'},
+ {name:'AshiyaRadio',url:'https://s3.radio.co/sc8d895604/listen',band:'MW',khz:1540,country:'Japan',genre:'Jazz, bossa nova'},
+ {name:'Ella Swing & Big Band',url:'https://stream.ella-radio.de/ella-swing-and-bigband/mp3-192/',band:'MW',khz:1440,country:'Germany',genre:'Big band, swing'},
+ {name:'Old Time Radio',url:'https://kea.cdnstream.com/1893_128',band:'SW',khz:8800,country:'',genre:'Old-time radio, 1930s to 1950s shows'},
+ {name:'Irie FM',url:'https://stream.iriefm.net:8008/stream',band:'SW',khz:12600,country:'Jamaica',genre:'Reggae'},
+ {name:'Radio Parsifal 91.9 Pescara',url:'https://stream5.xdevel.com/audio0s976542-1302/stream/icecast.audio',band:'LW',khz:237,country:'Italy',genre:'Italian pop and Top 40, Abruzzo',discovered:'2026-12-22'},
  {name:'KCSN 88.5 Northridge',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/KCSNFMAAC.aac',band:'MW',khz:540,country:'United States',genre:'College radio, the SoCal sound',discovered:'2026-12-22'},
- {name:'WNYU 89.1 New York University',url:'https://www.wnyu-ice-cast-relay.com/wnyu.mp3',band:'MW',khz:575,country:'United States',genre:'College radio, new music',discovered:'2026-12-22'},
- {name:'LAist 89.3 Pasadena',url:'https://laist.streamguys1.com/kpcc-mp3',band:'MW',khz:650,country:'United States',genre:'Public radio, news and talk',discovered:'2026-12-22'},
- {name:'KCRW 89.9 Santa Monica',url:'https://streams.kcrw.com/kcrw_aac',band:'MW',khz:700,country:'United States',genre:'Public radio, music and talk',discovered:'2026-12-22'},
- {name:'KSFS SF State',url:'https://us2.maindigitalstream.com/ssl/KSFS',band:'MW',khz:740,country:'United States',genre:'College radio, San Francisco State',discovered:'2026-12-22'},
- {name:'KUOM Radio K Minnesota',url:'https://radiok.broadcasttool.stream/play_256',band:'MW',khz:830,country:'United States',genre:'College radio, indie',discovered:'2026-12-22'},
- {name:'KCSB 91.9 Santa Barbara',url:'https://kcsb.streamguys1.com/live',band:'MW',khz:880,country:'United States',genre:'College radio, UC Santa Barbara',discovered:'2026-12-22'},
- {name:'KGOU 106.3 Oklahoma',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/KGOUFM_64.mp3',band:'MW',khz:1010,country:'United States',genre:'Public radio, University of Oklahoma',discovered:'2026-12-22'},
- {name:'WREK 91.1 Georgia Tech',url:'https://streaming.wrek.org/main/128kb.mp3',band:'MW',khz:1060,country:'United States',genre:'Student radio, eclectic',discovered:'2026-12-22'},
- {name:'WKCR 89.9 Columbia',url:'https://wkcr.streamguys1.com/live',band:'MW',khz:1190,country:'United States',genre:'Student radio, jazz and more',discovered:'2026-12-22'},
- {name:'WHRB 95.3 Harvard',url:'https://stream.whrb.org/whrb-mp3',band:'MW',khz:1250,country:'United States',genre:'Student radio, classical, jazz and more',discovered:'2026-12-22'},
- {name:'WVBR 93.5 Cornell',url:'https://streaming.live365.com/a25496',band:'MW',khz:1420,country:'United States',genre:'Student radio, rock',discovered:'2026-12-22'},
- {name:'Radio Paradise',url:'https://stream.radioparadise.com/mp3-192',band:'SW',khz:7850,country:'United States',genre:'Eclectic: rock, world, folk and jazz, no ads',discovered:'2026-12-23'},
- {name:'KEXP 90.3 Seattle',url:'https://kexp.streamguys1.com/kexp160.aac',band:'SW',khz:14200,country:'United States',genre:'Indie and eclectic, DJ hosted',discovered:'2026-12-23'},
- {name:'WWOZ 90.7 New Orleans',url:'https://wwoz-sc.streamguys1.com/wwoz-hi.mp3',band:'MW',khz:1310,country:'United States',genre:'Jazz, blues, funk and soul',discovered:'2026-12-23'},
- {name:'KUTX 98.9 Austin',url:'https://streams.kut.org/4428_192.mp3?aw_0_1st.playerid=kutx-free',band:'MW',khz:1560,country:'United States',genre:'Austin music and indie',discovered:'2026-12-23'},
- {name:'Radio Swiss Pop',url:'https://stream.srg-ssr.ch/srgssr/rsp/mp3/128',band:'LW',khz:158,country:'Switzerland',genre:'Easy pop, no talk',discovered:'2026-12-23'},
- {name:'ČRo Jazz',url:'https://rozhlas.stream/jazz.mp3',band:'LW',khz:191,country:'Czechia',genre:'Jazz, Czech Radio',discovered:'2026-12-23'},
- {name:'ČRo Vltava',url:'https://rozhlas.stream/vltava.mp3',band:'LW',khz:219,country:'Czechia',genre:'Classical, drama and arts, Czech Radio',discovered:'2026-12-23'},
+ {name:'WNYU 89.1 New York University',url:'https://www.wnyu-ice-cast-relay.com/wnyu.mp3',band:'MW',khz:1015,country:'United States',genre:'College radio, new music',discovered:'2026-12-22'},
+ {name:'LAist 89.3 Pasadena',url:'https://laist.streamguys1.com/kpcc-mp3',band:'MW',khz:565,country:'United States',genre:'Public radio, news and talk',discovered:'2026-12-22'},
+ {name:'KCRW 89.9 Santa Monica',url:'https://streams.kcrw.com/kcrw_aac',band:'MW',khz:590,country:'United States',genre:'Public radio, music and talk',discovered:'2026-12-22'},
+ {name:'KSFS SF State',url:'https://us2.maindigitalstream.com/ssl/KSFS',band:'MW',khz:670,country:'United States',genre:'College radio, San Francisco State',discovered:'2026-12-22'},
+ {name:'KUOM Radio K Minnesota',url:'https://radiok.broadcasttool.stream/play_256',band:'MW',khz:750,country:'United States',genre:'College radio, indie',discovered:'2026-12-22'},
+ {name:'KCSB 91.9 Santa Barbara',url:'https://kcsb.streamguys1.com/live',band:'MW',khz:630,country:'United States',genre:'College radio, UC Santa Barbara',discovered:'2026-12-22'},
+ {name:'KGOU 106.3 Oklahoma',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/KGOUFM_64.mp3',band:'MW',khz:790,country:'United States',genre:'Public radio, University of Oklahoma',discovered:'2026-12-22'},
+ {name:'WREK 91.1 Georgia Tech',url:'https://streaming.wrek.org/main/128kb.mp3',band:'MW',khz:910,country:'United States',genre:'Student radio, eclectic',discovered:'2026-12-22'},
+ {name:'WKCR 89.9 Columbia',url:'https://wkcr.streamguys1.com/live',band:'MW',khz:990,country:'United States',genre:'Student radio, jazz and more',discovered:'2026-12-22'},
+ {name:'WHRB 95.3 Harvard',url:'https://stream.whrb.org/whrb-mp3',band:'MW',khz:1055,country:'United States',genre:'Student radio, classical, jazz and more',discovered:'2026-12-22'},
+ {name:'WVBR 93.5 Cornell',url:'https://streaming.live365.com/a25496',band:'MW',khz:950,country:'United States',genre:'Student radio, rock',discovered:'2026-12-22'},
+ {name:'Radio Paradise',url:'https://stream.radioparadise.com/mp3-192',band:'SW',khz:7600,country:'United States',genre:'Eclectic: rock, world, folk and jazz, no ads',discovered:'2026-12-23'},
+ {name:'KEXP 90.3 Seattle',url:'https://kexp.streamguys1.com/kexp160.aac',band:'SW',khz:6400,country:'United States',genre:'Indie and eclectic, DJ hosted',discovered:'2026-12-23'},
+ {name:'WWOZ 90.7 New Orleans',url:'https://wwoz-sc.streamguys1.com/wwoz-hi.mp3',band:'MW',khz:870,country:'United States',genre:'Jazz, blues, funk and soul',discovered:'2026-12-23'},
+ {name:'KUTX 98.9 Austin',url:'https://streams.kut.org/4428_192.mp3?aw_0_1st.playerid=kutx-free',band:'MW',khz:830,country:'United States',genre:'Austin music and indie',discovered:'2026-12-23'},
+ {name:'Radio Swiss Pop',url:'https://stream.srg-ssr.ch/srgssr/rsp/mp3/128',band:'LW',khz:207,country:'Switzerland',genre:'Easy pop, no talk',discovered:'2026-12-23'},
+ {name:'ČRo Jazz',url:'https://rozhlas.stream/jazz.mp3',band:'LW',khz:252,country:'Czechia',genre:'Jazz, Czech Radio',discovered:'2026-12-23'},
+ {name:'ČRo Vltava',url:'https://rozhlas.stream/vltava.mp3',band:'LW',khz:261,country:'Czechia',genre:'Classical, drama and arts, Czech Radio',discovered:'2026-12-23'},
  {name:'ČRo D-dur',url:'https://rozhlas.stream/ddur.mp3',band:'LW',khz:270,country:'Czechia',genre:'Classical, Czech Radio',discovered:'2026-12-23'}
 ].map(s => ({discovered:'2026-12-20', notes:'Built-in station', ...s}));
 /* former built-in stations whose own terms don't allow outside players; dropped from logs saved by older editions */
@@ -761,7 +765,7 @@ const api = run ? {
 
 /* ---------- state ---------- */
 const saved = store.get(STATE, {});
-let stations = [], band = saved.band || 'SW', x = isFinite(saved.x) && saved.x !== null ? +saved.x : xOf('SW', 9590), vol = saved.vol ?? .7;
+let stations = [], band = saved.band || 'SW', x = isFinite(saved.x) && saved.x !== null ? +saved.x : xOf('SW', 15400), vol = saved.vol ?? .7;
 let on = false, current = null, knobAngle = 0, settle = 0, searching = false, q = 0, tLoad = 0, stalls = 0;
 const au = $('au');
 
@@ -990,7 +994,7 @@ function drawDial(){
    const px = xOf(b, s.khz), side = px < .12 ? ' l' : px > .88 ? ' r' : '';
    return `<i class="pip" style="left:${(px*100).toFixed(2)}%"></i><span class="pen${side}" data-url="${esc(s.url)}" title="${esc(s.name)}" style="left:${(px*100).toFixed(2)}%">${esc(shortName(s.name))}</span>`;
   }).join('');
-  return `<div class="lbl${b===band?' cur':''}">${b}<small>${BANDS[b].sub}</small></div><div class="scale${b===band?'':' dim'}" data-b="${b}"><div class="ticks"></div>${cities}${pens}${b==='LW'?'<div class="needle" id="needle"></div>':''}</div>`;
+  return `<div class="lbl${b===band?' cur':''}">${b}<small>${BANDS[b].sub}</small></div><div class="scale${b===band?'':' dim'}" data-b="${b}"><div class="ticks"></div>${SEAM[b]?`<i class="seam" style="left:${(xOf(b,SEAM[b])*100).toFixed(2)}%"></i>`:''}${cities}${pens}${b==='LW'?'<div class="needle" id="needle"></div>':''}</div>`;
  }).join('');
  zigzag();
  placeNeedle();
