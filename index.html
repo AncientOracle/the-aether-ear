@@ -662,7 +662,7 @@ body.eink .lab .jspark{display:none}
   <div class="listwrap"><ul id="list"></ul><div class="loupe" id="loupe" aria-hidden="true"></div><div class="logmenu" id="logmenu" role="dialog" aria-label="Remove station" hidden><p id="logmenuq"></p><div><button type="button" class="del" id="logdel">Remove</button><button type="button" id="logkeep">Keep</button></div></div></div>
   <div class="tools"><button type="button" id="copy">Copy log rows</button><button type="button" id="reload">Refresh log</button><button type="button" id="restore" hidden>Restore removed stations</button></div>
   <div class="mode" id="mode"></div>
-  <div class="ver">Edition of 23 December 2026, thirteenth printing</div>
+  <div class="ver">Edition of 23 December 2026, fourteenth printing</div>
  </section>
 </div>
 
@@ -677,7 +677,7 @@ const BANDS = {LW:{lo:150,hi:285,sub:'Long'},MW:{lo:520,hi:1610,sub:'Medium'},SW
 const SEAM = {LW: 180, MW: 1110, SW: 10600};
 const PRINT = {
  LW:[[162,'Illinois'],[201,'Switzerland'],[228,'Italy'],[261,'Czechia']],
- MW:[[590,'California'],[690,'Washington'],[735,'Minnesota'],[780,'Oklahoma'],[825,'Texas'],[870,'Louisiana'],[915,'Georgia'],[985,'New York'],[1055,'Massachusetts'],[1170,'Canada'],[1260,'France'],[1350,'Switzerland'],[1440,'Germany'],[1540,'Japan']],
+ MW:[[580,'California'],[690,'Washington'],[735,'Minnesota'],[780,'Oklahoma'],[825,'Texas'],[870,'Louisiana'],[915,'Georgia'],[985,'New York'],[1055,'Massachusetts'],[1170,'Canada'],[1260,'France'],[1350,'Switzerland'],[1440,'Germany'],[1540,'Japan']],
  SW:[[6400,'Washington'],[7600,'California'],[8800,'New York'],[12600,'Jamaica'],[15400,'Japan']]
 };
 /* valve pictures: AI-generated with Canva. Leave these empty to use the drawn valves instead. */
@@ -707,11 +707,11 @@ const SEED = [
  {name:'Radio Parsifal 91.9 Pescara',url:'https://stream5.xdevel.com/audio0s976542-1302/stream/icecast.audio',band:'LW',khz:234,country:'Italy',genre:'Italian pop and Top 40, Abruzzo',discovered:'2026-12-22'},
  {name:'KCSN 88.5 Northridge',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/KCSNFMAAC.aac',band:'MW',khz:540,country:'United States',genre:'College radio, the SoCal sound',discovered:'2026-12-22'},
  {name:'WNYU 89.1 New York University',url:'https://www.wnyu-ice-cast-relay.com/wnyu.mp3',band:'MW',khz:1010,country:'United States',genre:'College radio, new music',discovered:'2026-12-22'},
- {name:'LAist 89.3 Pasadena',url:'https://laist.streamguys1.com/kpcc-mp3',band:'MW',khz:565,country:'United States',genre:'Public radio, news and talk',discovered:'2026-12-22'},
- {name:'KCRW 89.9 Santa Monica',url:'https://streams.kcrw.com/kcrw_aac',band:'MW',khz:590,country:'United States',genre:'Public radio, music and talk',discovered:'2026-12-22'},
- {name:'KSFS SF State',url:'https://us2.maindigitalstream.com/ssl/KSFS',band:'MW',khz:640,country:'United States',genre:'College radio, San Francisco State',discovered:'2026-12-22'},
+ {name:'LAist 89.3 Pasadena',url:'https://laist.streamguys1.com/kpcc-mp3',band:'MW',khz:560,country:'United States',genre:'Public radio, news and talk',discovered:'2026-12-22'},
+ {name:'KCRW 89.9 Santa Monica',url:'https://streams.kcrw.com/kcrw_aac',band:'MW',khz:580,country:'United States',genre:'Public radio, music and talk',discovered:'2026-12-22'},
+ {name:'KSFS SF State',url:'https://us2.maindigitalstream.com/ssl/KSFS',band:'MW',khz:620,country:'United States',genre:'College radio, San Francisco State',discovered:'2026-12-22'},
  {name:'KUOM Radio K Minnesota',url:'https://radiok.broadcasttool.stream/play_256',band:'MW',khz:735,country:'United States',genre:'College radio, indie',discovered:'2026-12-22'},
- {name:'KCSB 91.9 Santa Barbara',url:'https://kcsb.streamguys1.com/live',band:'MW',khz:615,country:'United States',genre:'College radio, UC Santa Barbara',discovered:'2026-12-22'},
+ {name:'KCSB 91.9 Santa Barbara',url:'https://kcsb.streamguys1.com/live',band:'MW',khz:600,country:'United States',genre:'College radio, UC Santa Barbara',discovered:'2026-12-22'},
  {name:'KGOU 106.3 Oklahoma',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/KGOUFM_64.mp3',band:'MW',khz:780,country:'United States',genre:'Public radio, University of Oklahoma',discovered:'2026-12-22'},
  {name:'WREK 91.1 Georgia Tech',url:'https://streaming.wrek.org/main/128kb.mp3',band:'MW',khz:915,country:'United States',genre:'Student radio, eclectic',discovered:'2026-12-22'},
  {name:'WKCR 89.9 Columbia',url:'https://wkcr.streamguys1.com/live',band:'MW',khz:985,country:'United States',genre:'Student radio, jazz and more',discovered:'2026-12-22'},
