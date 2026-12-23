@@ -294,10 +294,10 @@ body.eink .rose .rring{stroke:#000;stroke-opacity:1}body.eink .rose .rdark,body.
 .locator .serpent .sbody{fill:#c2a46c;stroke:#4a2a10;stroke-width:.42;stroke-linejoin:round}.locator .serpent .screst,.locator .serpent .shatch{fill:none;stroke:#4a2a10;stroke-width:.32;stroke-linejoin:round}.locator .serpent .swater{fill:none;stroke:#5a3a14;stroke-width:.3;opacity:.7}.locator .serpent .seye{fill:#2a1606}
 .locator .serpent{transition:filter 2s}.locator #lore.night .serpent{filter:drop-shadow(0 0 1.4px rgba(255,190,80,.55))}
 .locator .night{fill:#16193a;opacity:.27;pointer-events:none}
-.locator .lamp{fill:#ffd88a;opacity:0;transition:opacity 2s}
-.locator .lamp.lit{opacity:1;filter:drop-shadow(0 0 1.3px #ffb347) drop-shadow(0 0 3px rgba(255,150,40,.85));animation:lampFlicker 3.2s ease-in-out infinite}
+.locator .lamp{fill:#7a5a2a;opacity:.38;transition:opacity 2s,fill 2s}
+.locator .lamp.lit{fill:#ffd88a;opacity:1;filter:drop-shadow(0 0 1.3px #ffb347) drop-shadow(0 0 3px rgba(255,150,40,.85));animation:lampFlicker 3.2s ease-in-out infinite}
 @keyframes lampFlicker{0%,100%{opacity:1}40%{opacity:.8}55%{opacity:.95}72%{opacity:.76}}
-body.eink .locator .night{fill:#000;opacity:.12}body.eink .locator .lamp.lit{fill:#fff;stroke:#000;stroke-width:.5;filter:none;animation:none}
+body.eink .locator .night{fill:#000;opacity:.12}body.eink .locator .lamp{fill:#000;opacity:.35}body.eink .locator .lamp.lit{fill:#fff;stroke:#000;stroke-width:.5;opacity:1;filter:none;animation:none}
 .locator .ruby{fill:url(#rubyG);stroke:#5a0d08;stroke-width:.3}.locator .gleam{fill:#fff;opacity:.75}
 .radio.on .locator .ruby{filter:drop-shadow(0 0 1.6px rgba(255,60,40,.95))}
 .locator #ship{visibility:hidden}.locator #ship.fly{visibility:visible}
@@ -761,33 +761,33 @@ else { document.querySelector('.valves').classList.remove('photo'); document.que
 const SEED = [
  {name:'The Kyoto Connection',url:'https://server.laradio.online:59009/live',band:'SW',khz:15400,country:'Japan',genre:'Ambient, new age'},
  {name:'Radio Swiss Classic',url:'https://stream.srg-ssr.ch/m/rsc_de/mp3_128',band:'LW',khz:196,country:'Switzerland',genre:'Classical'},
- {name:'WFMT Chicago',url:'https://wfmt.streamguys1.com/main-source',band:'LW',khz:162,country:'United States',genre:'Classical, opera'},
+ {name:'WFMT Chicago',url:'https://wfmt.streamguys1.com/main-source',band:'LW',khz:162,country:'United States',state:'Illinois',genre:'Classical, opera'},
  {name:'Venice Classic Radio',url:'https://uk2.streamingpulse.com/ssl/vcr1',band:'LW',khz:222,country:'Italy',genre:'Classical'},
  {name:'Radio Swiss Jazz',url:'https://stream.srg-ssr.ch/m/rsj/mp3_128',band:'MW',khz:1350,country:'Switzerland',genre:'Jazz'},
  {name:'TSF Jazz',url:'https://tsfjazz.ice.infomaniak.ch/tsfjazz-high.mp3',band:'MW',khz:1260,country:'France',genre:'Jazz'},
- {name:'Jazz24',url:'https://knkx-live-a.edge.audiocdn.com/6285_128k',band:'MW',khz:690,country:'United States',genre:'Jazz, blues'},
+ {name:'Jazz24',url:'https://knkx-live-a.edge.audiocdn.com/6285_128k',band:'MW',khz:690,country:'United States',state:'Washington',genre:'Jazz, blues'},
  {name:'JAZZ.FM91',url:'https://jazzfm91.streamb.live/SB00009',band:'MW',khz:1170,country:'Canada',genre:'Jazz'},
  {name:'AshiyaRadio',url:'https://s3.radio.co/sc8d895604/listen',band:'MW',khz:1540,country:'Japan',genre:'Jazz, bossa nova'},
  {name:'Ella Swing & Big Band',url:'https://stream.ella-radio.de/ella-swing-and-bigband/mp3-192/',band:'MW',khz:1440,country:'Germany',genre:'Big band, swing'},
- {name:'Old Time Radio',url:'https://kea.cdnstream.com/1893_128',band:'SW',khz:8800,country:'United States',genre:'Old-time radio, 1930s to 1950s shows'},
+ {name:'Old Time Radio',url:'https://kea.cdnstream.com/1893_128',band:'SW',khz:8800,country:'United States',state:'New York',genre:'Old-time radio, 1930s to 1950s shows'},
  {name:'Irie FM',url:'https://stream.iriefm.net:8008/stream',band:'SW',khz:12600,country:'Jamaica',genre:'Reggae'},
  {name:'Radio Parsifal 91.9 Pescara',url:'https://stream5.xdevel.com/audio0s976542-1302/stream/icecast.audio',band:'LW',khz:234,country:'Italy',genre:'Italian pop and Top 40, Abruzzo',discovered:'2026-12-22'},
- {name:'KCSN 88.5 Northridge',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/KCSNFMAAC.aac',band:'MW',khz:540,country:'United States',genre:'College radio, the SoCal sound',discovered:'2026-12-22'},
- {name:'WNYU 89.1 New York University',url:'https://www.wnyu-ice-cast-relay.com/wnyu.mp3',band:'MW',khz:1010,country:'United States',genre:'College radio, new music',discovered:'2026-12-22'},
- {name:'LAist 89.3 Pasadena',url:'https://laist.streamguys1.com/kpcc-mp3',band:'MW',khz:560,country:'United States',genre:'Public radio, news and talk',discovered:'2026-12-22'},
- {name:'KCRW 89.9 Santa Monica',url:'https://streams.kcrw.com/kcrw_aac',band:'MW',khz:580,country:'United States',genre:'Public radio, music and talk',discovered:'2026-12-22'},
- {name:'KSFS SF State',url:'https://us2.maindigitalstream.com/ssl/KSFS',band:'MW',khz:620,country:'United States',genre:'College radio, San Francisco State',discovered:'2026-12-22'},
- {name:'KUOM Radio K Minnesota',url:'https://radiok.broadcasttool.stream/play_256',band:'MW',khz:735,country:'United States',genre:'College radio, indie',discovered:'2026-12-22'},
- {name:'KCSB 91.9 Santa Barbara',url:'https://kcsb.streamguys1.com/live',band:'MW',khz:600,country:'United States',genre:'College radio, UC Santa Barbara',discovered:'2026-12-22'},
- {name:'KGOU 106.3 Oklahoma',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/KGOUFM_64.mp3',band:'MW',khz:780,country:'United States',genre:'Public radio, University of Oklahoma',discovered:'2026-12-22'},
- {name:'WREK 91.1 Georgia Tech',url:'https://streaming.wrek.org/main/128kb.mp3',band:'MW',khz:915,country:'United States',genre:'Student radio, eclectic',discovered:'2026-12-22'},
- {name:'WKCR 89.9 Columbia',url:'https://wkcr.streamguys1.com/live',band:'MW',khz:985,country:'United States',genre:'Student radio, jazz and more',discovered:'2026-12-22'},
- {name:'WHRB 95.3 Harvard',url:'https://stream.whrb.org/whrb-mp3',band:'MW',khz:1055,country:'United States',genre:'Student radio, classical, jazz and more',discovered:'2026-12-22'},
- {name:'WVBR 93.5 Cornell',url:'https://streaming.live365.com/a25496',band:'MW',khz:960,country:'United States',genre:'Student radio, rock',discovered:'2026-12-22'},
- {name:'Radio Paradise',url:'https://stream.radioparadise.com/mp3-192',band:'SW',khz:7600,country:'United States',genre:'Eclectic: rock, world, folk and jazz, no ads',discovered:'2026-12-23'},
- {name:'KEXP 90.3 Seattle',url:'https://kexp.streamguys1.com/kexp160.aac',band:'SW',khz:6400,country:'United States',genre:'Indie and eclectic, DJ hosted',discovered:'2026-12-23'},
- {name:'WWOZ 90.7 New Orleans',url:'https://wwoz-sc.streamguys1.com/wwoz-hi.mp3',band:'MW',khz:870,country:'United States',genre:'Jazz, blues, funk and soul',discovered:'2026-12-23'},
- {name:'KUTX 98.9 Austin',url:'https://streams.kut.org/4428_192.mp3?aw_0_1st.playerid=kutx-free',band:'MW',khz:825,country:'United States',genre:'Austin music and indie',discovered:'2026-12-23'},
+ {name:'KCSN 88.5 Northridge',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/KCSNFMAAC.aac',band:'MW',khz:540,country:'United States',state:'California',genre:'College radio, the SoCal sound',discovered:'2026-12-22'},
+ {name:'WNYU 89.1 New York University',url:'https://www.wnyu-ice-cast-relay.com/wnyu.mp3',band:'MW',khz:1010,country:'United States',state:'New York',genre:'College radio, new music',discovered:'2026-12-22'},
+ {name:'LAist 89.3 Pasadena',url:'https://laist.streamguys1.com/kpcc-mp3',band:'MW',khz:560,country:'United States',state:'California',genre:'Public radio, news and talk',discovered:'2026-12-22'},
+ {name:'KCRW 89.9 Santa Monica',url:'https://streams.kcrw.com/kcrw_aac',band:'MW',khz:580,country:'United States',state:'California',genre:'Public radio, music and talk',discovered:'2026-12-22'},
+ {name:'KSFS SF State',url:'https://us2.maindigitalstream.com/ssl/KSFS',band:'MW',khz:620,country:'United States',state:'California',genre:'College radio, San Francisco State',discovered:'2026-12-22'},
+ {name:'KUOM Radio K Minnesota',url:'https://radiok.broadcasttool.stream/play_256',band:'MW',khz:735,country:'United States',state:'Minnesota',genre:'College radio, indie',discovered:'2026-12-22'},
+ {name:'KCSB 91.9 Santa Barbara',url:'https://kcsb.streamguys1.com/live',band:'MW',khz:600,country:'United States',state:'California',genre:'College radio, UC Santa Barbara',discovered:'2026-12-22'},
+ {name:'KGOU 106.3 Oklahoma',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/KGOUFM_64.mp3',band:'MW',khz:780,country:'United States',state:'Oklahoma',genre:'Public radio, University of Oklahoma',discovered:'2026-12-22'},
+ {name:'WREK 91.1 Georgia Tech',url:'https://streaming.wrek.org/main/128kb.mp3',band:'MW',khz:915,country:'United States',state:'Georgia',genre:'Student radio, eclectic',discovered:'2026-12-22'},
+ {name:'WKCR 89.9 Columbia',url:'https://wkcr.streamguys1.com/live',band:'MW',khz:985,country:'United States',state:'New York',genre:'Student radio, jazz and more',discovered:'2026-12-22'},
+ {name:'WHRB 95.3 Harvard',url:'https://stream.whrb.org/whrb-mp3',band:'MW',khz:1055,country:'United States',state:'Massachusetts',genre:'Student radio, classical, jazz and more',discovered:'2026-12-22'},
+ {name:'WVBR 93.5 Cornell',url:'https://streaming.live365.com/a25496',band:'MW',khz:960,country:'United States',state:'New York',genre:'Student radio, rock',discovered:'2026-12-22'},
+ {name:'Radio Paradise',url:'https://stream.radioparadise.com/mp3-192',band:'SW',khz:7600,country:'United States',state:'California',genre:'Eclectic: rock, world, folk and jazz, no ads',discovered:'2026-12-23'},
+ {name:'KEXP 90.3 Seattle',url:'https://kexp.streamguys1.com/kexp160.aac',band:'SW',khz:6400,country:'United States',state:'Washington',genre:'Indie and eclectic, DJ hosted',discovered:'2026-12-23'},
+ {name:'WWOZ 90.7 New Orleans',url:'https://wwoz-sc.streamguys1.com/wwoz-hi.mp3',band:'MW',khz:870,country:'United States',state:'Louisiana',genre:'Jazz, blues, funk and soul',discovered:'2026-12-23'},
+ {name:'KUTX 98.9 Austin',url:'https://streams.kut.org/4428_192.mp3?aw_0_1st.playerid=kutx-free',band:'MW',khz:825,country:'United States',state:'Texas',genre:'Austin music and indie',discovered:'2026-12-23'},
  {name:'Radio Swiss Pop',url:'https://stream.srg-ssr.ch/srgssr/rsp/mp3/128',band:'LW',khz:206,country:'Switzerland',genre:'Easy pop, no talk',discovered:'2026-12-23'},
  {name:'ČRo Jazz',url:'https://rozhlas.stream/jazz.mp3',band:'LW',khz:252,country:'Czechia',genre:'Jazz, Czech Radio',discovered:'2026-12-23'},
  {name:'ČRo Vltava',url:'https://rozhlas.stream/vltava.mp3',band:'LW',khz:261,country:'Czechia',genre:'Classical, drama and arts, Czech Radio',discovered:'2026-12-23'},
@@ -894,6 +894,10 @@ const ROSE = (() => {
 })();
 /* the night side of the earth, drawn under everything else, and a gas lamp at each logged station's country */
 const NIGHT = '<defs><filter id="nightBlur" x="-5%" y="-30%" width="110%" height="160%"><feGaussianBlur stdDeviation="2.6"/></filter></defs><path id="nightP" class="night" filter="url(#nightBlur)"/><g id="lamps"></g>';
+/* rough centres of the US states, so a station logged with its state gets its lamp there */
+const USST = {};
+'Alabama 32.8 -86.8|Alaska 64 -150|Arizona 34.3 -111.7|Arkansas 34.9 -92.4|California 36.6 -119.6|Colorado 39 -105.5|Connecticut 41.6 -72.7|Delaware 39 -75.5|Florida 28.6 -82.4|Georgia 32.7 -83.4|Hawaii 20.8 -156.3|Idaho 44.4 -114.6|Illinois 40 -89.2|Indiana 39.9 -86.3|Iowa 42 -93.5|Kansas 38.5 -98.4|Kentucky 37.5 -85.3|Louisiana 31 -92|Maine 45.4 -69.2|Maryland 39 -76.8|Massachusetts 42.3 -71.8|Michigan 44.3 -85.4|Minnesota 46.3 -94.3|Mississippi 32.7 -89.7|Missouri 38.4 -92.5|Montana 47 -109.6|Nebraska 41.5 -99.8|Nevada 39.3 -116.6|New Hampshire 43.7 -71.6|New Jersey 40.2 -74.7|New Mexico 34.4 -106.1|New York 42.9 -75.5|North Carolina 35.5 -79.4|North Dakota 47.5 -100.5|Ohio 40.3 -82.8|Oklahoma 35.6 -97.5|Oregon 43.9 -120.6|Pennsylvania 40.9 -77.8|Rhode Island 41.7 -71.5|South Carolina 33.9 -80.9|South Dakota 44.4 -100.2|Tennessee 35.9 -86.4|Texas 31.5 -99.3|Utah 39.3 -111.7|Vermont 44.1 -72.7|Virginia 37.5 -78.9|Washington 47.4 -120.5|West Virginia 38.6 -80.6|Wisconsin 44.6 -89.9|Wyoming 43 -107.5|District of Columbia 38.9 -77'
+ .split('|').forEach(r => { const m = r.match(/^(.+) (-?[\d.]+) (-?[\d.]+)$/); USST[key(m[1])] = {lat: +m[2], lon: +m[3]}; });
 const P = (lon, lat) => [(+lon + 180).toFixed(1), (80 - lat).toFixed(1)];
 $('map').innerHTML = [30,60,90,120,150,180,210,240,270,300,330].map(x => `<line class="grat" x1="${x}" y1="0" x2="${x}" y2="140"/>`).join('') +
  [20,50,80,110].map(y => `<line class="grat" x1="0" y1="${y}" x2="360" y2="${y}"/>`).join('') +
@@ -942,9 +946,13 @@ function pinAt(x, y){ $('pinx').style.transform = $('pin').style.transform = `tr
   for (let lon = -182; lon <= 182; lon += 2) { const lat = Math.atan(-Math.cos((lon - sunLon) * R) / td) / R; d += (d ? 'L' : 'M') + (lon + 180).toFixed(1) + ' ' + (80 - lat).toFixed(1); }
   $('nightP').setAttribute('d', d + (dec < 0 ? 'L362 -12L-2 -12Z' : 'L362 152L-2 152Z'));
   const dark = (lat, lon) => Math.sin(lat * R) * Math.sin(dec * R) + Math.cos(lat * R) * Math.cos(dec * R) * Math.cos((lon - sunLon) * R) < -.02;
-  const seen = new Set(); let h = '';
-  (typeof stations !== 'undefined' ? stations : []).forEach(st => { const c = place(st.country); if (!c) return; const k = c.lat + ',' + c.lon; if (seen.has(k)) return; seen.add(k);
-   const [x, y] = P(c.lon, c.lat); h += `<circle class="lamp${dark(c.lat, c.lon) ? ' lit' : ''}" cx="${x}" cy="${y}" r="1.15" style="animation-delay:-${(Math.random() * 3).toFixed(2)}s"/>`; });
+  /* one lamp per logged station: at its state when the log names one, else at its country; stations on one spot fan out a little */
+  const spots = {}; let h = '';
+  (typeof stations !== 'undefined' ? stations : []).forEach(st => {
+   const sn = st.state || st.region || (SEED.find(t => t.url === st.url) || {}).state, us = sn && USST[key(sn)], c = us || place(st.country); if (!c) return;
+   const k = c.lat + ',' + c.lon, n = spots[k] = (spots[k] || 0) + 1, a = n * 2.4, r = n > 1 ? 1.5 * Math.sqrt(n - 1) : 0;
+   const [x0, y0] = P(c.lon, c.lat), x = (+x0 + r * Math.cos(a)).toFixed(1), y = (+y0 + r * Math.sin(a)).toFixed(1);
+   h += `<circle class="lamp${dark(c.lat, c.lon) ? ' lit' : ''}" cx="${x}" cy="${y}" r="1.05" style="animation-delay:-${(Math.random() * 3).toFixed(2)}s"/>`; });
   $('lamps').innerHTML = h;
   $('lore').classList.toggle('night', dark(-50, 20));
  };
