@@ -26,7 +26,7 @@ body.cabinet .optics{grid-column:1/-1}
 body.cabinet .log{margin-top:0;position:sticky;top:16px}}
 body.cabinet .window{height:clamp(190px,24vw,250px)}body.cabinet .move{width:min(40vw,270px)}
 body.cabinet .knob{width:116px}body.cabinet .eye{width:92px}
-body.cabinet .scale{height:138px}body.cabinet .city,body.cabinet .pen{font-size:13px}
+body.cabinet .scale{height:calc(164px + max(0px,(var(--L) - 2) * 14px))}body.cabinet .city,body.cabinet .pen{font-size:13px}
 body.cabinet .gauge{--fw:128px}
 body.pocket .window{height:clamp(140px,36vw,176px)}body.pocket .gauge{--fw:clamp(72px,18vw,92px)}
 /* depth: painted layers of watch movement behind the valves, like stage flats */
