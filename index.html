@@ -1499,8 +1499,10 @@ const sunG = $('sun'), carG = $('carrier'), plG = [...document.querySelectorAll(
    grp.querySelector('.glow').setAttribute('d', main.d); grp.querySelector('.core').setAttribute('d', main.d); grp.querySelector('.twig').setAttribute('d', twig.d);
    grp.classList.remove('zap'); void grp.getBoundingClientRect(); grp.classList.add('zap');
   };
+  let lastStrike = 0;   /* one strike per event: switching on with a station already tuned shouldn't strike twice */
   window.plateStrike = () => {
    if (!radio.classList.contains('on') || calm() || document.hidden || towers.length < 2) return;
+   const now = performance.now(); if (now - lastStrike < 900) return; lastStrike = now;
    strike(0); setTimeout(() => strike(1), 110);
    plate.classList.remove('struck'); void plate.offsetWidth; plate.classList.add('struck');
    heatSpike = performance.now() + 1000; setHeat();
@@ -1703,7 +1705,7 @@ const setPower = v => {
  if (on) {
   startNoise();
   if (!unlocked) { au.src = silentWav(); au.play().catch(() => {}); unlocked = true; }
-
+  if (window.plateStrike) plateStrike();   /* the towers fire once as the set comes on; switching off does nothing */
  }
  update(true);
 };
