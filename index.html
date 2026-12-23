@@ -157,16 +157,17 @@ body.cabinet .works .ctl{gap:calc(6px + min(40vw,270px) * .08)}
 .lbl{display:flex;flex-direction:column;justify-content:center;align-items:center;font:700 15px/1 "Cormorant SC",serif;color:var(--ink);opacity:.55;border-right:1px solid rgba(42,26,14,.35)}
 .lbl small{font:500 10px/1.2 "Cormorant SC",serif;margin-top:2px}
 .lbl.cur{opacity:1}
-.scale{position:relative;height:clamp(126px,26vw,142px);margin:0 14px;border-bottom:1px solid rgba(42,26,14,.25)}
+.scale{position:relative;--L:2;height:calc(clamp(126px,26vw,142px) + max(0px,(var(--L) - 2) * 14px));margin:0 14px;border-bottom:1px solid rgba(42,26,14,.25)}
 .scale:last-child{border-bottom:0}
-.scale .ticks{position:absolute;left:0;right:0;bottom:30px;height:10px;border-top:1.5px solid var(--ink);
+.scale .ticks{position:absolute;left:0;right:0;bottom:calc(var(--L) * 14px + 2px);height:10px;border-top:1.5px solid var(--ink);
  background:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 10%),repeating-linear-gradient(90deg,rgba(42,26,14,.6) 0 1px,transparent 1px 2%);background-size:100% 10px,100% 5px;background-repeat:no-repeat;opacity:.8}
-.city{position:absolute;bottom:43px;transform:translateX(-50%) rotate(180deg);writing-mode:vertical-rl;white-space:nowrap;line-height:1;font:500 clamp(9px,2vw,12px) "Cormorant SC",serif;color:var(--ink);opacity:.7}
-/* stations sit in their own lane under the scale: a red pip on the scale, a short label beneath */
-.pip{position:absolute;bottom:27px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--red);box-shadow:0 0 4px rgba(179,38,30,.7);pointer-events:none}
-.pen{position:absolute;bottom:14px;white-space:nowrap;font:10px/13px "Special Elite",monospace;color:var(--red);cursor:pointer;padding:0 2px;transform:translateX(-50%)}
-.pen.lo{bottom:0}.pen.l{transform:none}.pen.r{transform:translateX(-100%)}
-.pen::before{content:"";position:absolute;left:50%;top:-3px;width:1px;height:3px;background:var(--red)}
+.city{position:absolute;bottom:calc(var(--L) * 14px + 15px);transform:translateX(-50%) rotate(180deg);writing-mode:vertical-rl;white-space:nowrap;line-height:1;font:500 clamp(9px,2vw,12px) "Cormorant SC",serif;color:var(--ink);opacity:.7}
+/* stations sit in lanes under the scale: a red pip on the scale, a short label beneath; crowded
+   labels zigzag down into further lanes, each tied back to its pip by a thin red lead */
+.pip{position:absolute;bottom:calc(var(--L) * 14px - 1px);width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--red);box-shadow:0 0 4px rgba(179,38,30,.7);pointer-events:none}
+.pen{position:absolute;--k:0;bottom:calc((var(--L) - 1 - var(--k)) * 14px);white-space:nowrap;font:10px/13px "Special Elite",monospace;color:var(--red);cursor:pointer;padding:0 2px;transform:translateX(-50%)}
+.pen.l{transform:none}.pen.r{transform:translateX(-100%)}
+.pen::before{content:"";position:absolute;left:var(--lead,50%);top:calc(-3px - var(--k) * 14px);width:1px;height:calc(3px + var(--k) * 14px);background:var(--red);opacity:.7}
 .scale.dim .city,.scale.dim .pen,.scale.dim .pip{opacity:.35}
 .needle{position:absolute;top:-4px;bottom:-2px;width:3px;margin-left:-1.5px;background:linear-gradient(180deg,#5a0c08,#c8241a 20%,#c8241a 80%,#5a0c08);box-shadow:0 0 6px rgba(120,10,5,.6),2px 0 3px rgba(0,0,0,.35);pointer-events:none;transition:left .08s linear}
 .readout{display:flex;justify-content:space-between;gap:10px;margin:14px 0 0 56px;padding-right:4px;font:13px/1.2 "Special Elite",monospace;color:var(--ink)}
@@ -660,7 +661,7 @@ body.eink .lab .jspark{display:none}
   <div class="listwrap"><ul id="list"></ul><div class="loupe" id="loupe" aria-hidden="true"></div><div class="logmenu" id="logmenu" role="dialog" aria-label="Remove station" hidden><p id="logmenuq"></p><div><button type="button" class="del" id="logdel">Remove</button><button type="button" id="logkeep">Keep</button></div></div></div>
   <div class="tools"><button type="button" id="copy">Copy log rows</button><button type="button" id="reload">Refresh log</button><button type="button" id="restore" hidden>Restore removed stations</button></div>
   <div class="mode" id="mode"></div>
-  <div class="ver">Edition of 22 December 2026, eleventh printing</div>
+  <div class="ver">Edition of 23 December 2026, twelfth printing</div>
  </section>
 </div>
 
@@ -711,7 +712,15 @@ const SEED = [
  {name:'WREK 91.1 Georgia Tech',url:'https://streaming.wrek.org/main/128kb.mp3',band:'MW',khz:1060,country:'United States',genre:'Student radio, eclectic',discovered:'2026-12-22'},
  {name:'WKCR 89.9 Columbia',url:'https://wkcr.streamguys1.com/live',band:'MW',khz:1190,country:'United States',genre:'Student radio, jazz and more',discovered:'2026-12-22'},
  {name:'WHRB 95.3 Harvard',url:'https://stream.whrb.org/whrb-mp3',band:'MW',khz:1250,country:'United States',genre:'Student radio, classical, jazz and more',discovered:'2026-12-22'},
- {name:'WVBR 93.5 Cornell',url:'https://streaming.live365.com/a25496',band:'MW',khz:1420,country:'United States',genre:'Student radio, rock',discovered:'2026-12-22'}
+ {name:'WVBR 93.5 Cornell',url:'https://streaming.live365.com/a25496',band:'MW',khz:1420,country:'United States',genre:'Student radio, rock',discovered:'2026-12-22'},
+ {name:'Radio Paradise',url:'https://stream.radioparadise.com/mp3-192',band:'SW',khz:7850,country:'United States',genre:'Eclectic: rock, world, folk and jazz, no ads',discovered:'2026-12-23'},
+ {name:'KEXP 90.3 Seattle',url:'https://kexp.streamguys1.com/kexp160.aac',band:'SW',khz:14200,country:'United States',genre:'Indie and eclectic, DJ hosted',discovered:'2026-12-23'},
+ {name:'WWOZ 90.7 New Orleans',url:'https://wwoz-sc.streamguys1.com/wwoz-hi.mp3',band:'MW',khz:1310,country:'United States',genre:'Jazz, blues, funk and soul',discovered:'2026-12-23'},
+ {name:'KUTX 98.9 Austin',url:'https://streams.kut.org/4428_192.mp3?aw_0_1st.playerid=kutx-free',band:'MW',khz:1560,country:'United States',genre:'Austin music and indie',discovered:'2026-12-23'},
+ {name:'Radio Swiss Pop',url:'https://stream.srg-ssr.ch/srgssr/rsp/mp3/128',band:'LW',khz:158,country:'Switzerland',genre:'Easy pop, no talk',discovered:'2026-12-23'},
+ {name:'ČRo Jazz',url:'https://rozhlas.stream/jazz.mp3',band:'LW',khz:191,country:'Czechia',genre:'Jazz, Czech Radio',discovered:'2026-12-23'},
+ {name:'ČRo Vltava',url:'https://rozhlas.stream/vltava.mp3',band:'LW',khz:219,country:'Czechia',genre:'Classical, drama and arts, Czech Radio',discovered:'2026-12-23'},
+ {name:'ČRo D-dur',url:'https://rozhlas.stream/ddur.mp3',band:'LW',khz:270,country:'Czechia',genre:'Classical, Czech Radio',discovered:'2026-12-23'}
 ].map(s => ({discovered:'2026-12-20', notes:'Built-in station', ...s}));
 /* former built-in stations whose own terms don't allow outside players; dropped from logs saved by older editions */
 const RETIRED = ['https://cast2.asurahosting.com/proxy/1940sradio/stream', 'https://stream.live.vc.bbcmedia.co.uk/bbc_world_service'];
@@ -968,7 +977,7 @@ async function fetchMeta(s){
 function shortName(n){
  let t = String(n || '').trim();
  if (/^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,6}$/i.test(t)) { const parts = t.toLowerCase().split('.').slice(0, -1).filter(p => !/^(www|stream|streams|live|radio|ice|icecast|cast|listen|s\d+)$/.test(p)); t = parts.sort((a, b) => b.length - a.length)[0] || t; t = t.charAt(0).toUpperCase() + t.slice(1); }
- t = t.replace(/^the\s+/i, '').replace(/^radio\s+(?=\S)/i, '').replace(/\s+radio$/i, '').replace(/([a-z])Radio$/, '$1');
+ t = t.replace(/\s+\d{2,4}(\.\d)?\b.*$/, '').replace(/^the\s+/i, '').replace(/^radio\s+(?=\S)/i, '').replace(/\s+radio$/i, '').replace(/([a-z])Radio$/, '$1');
  let w = t.split(/\s+/);
  while (w.length > 1 && w.join(' ').length > 14) w.pop();
  return w.join(' ') || String(n || '');
@@ -978,12 +987,34 @@ function drawDial(){
   const cities = PRINT[b].map(([k, n]) => `<span class="city" style="left:${(xOf(b,k)*100).toFixed(2)}%">${esc(n)}</span>`).join('');
   const pens = stations.filter(s => s.band === b && s.khz).sort((p, q) => p.khz - q.khz).map((s, i) => {
    const px = xOf(b, s.khz), side = px < .12 ? ' l' : px > .88 ? ' r' : '';
-   return `<i class="pip" style="left:${(px*100).toFixed(2)}%"></i><span class="pen${i % 2 ? ' lo' : ''}${side}" data-url="${esc(s.url)}" title="${esc(s.name)}" style="left:${(px*100).toFixed(2)}%">${esc(shortName(s.name))}</span>`;
+   return `<i class="pip" style="left:${(px*100).toFixed(2)}%"></i><span class="pen${side}" data-url="${esc(s.url)}" title="${esc(s.name)}" style="left:${(px*100).toFixed(2)}%">${esc(shortName(s.name))}</span>`;
   }).join('');
   return `<div class="lbl${b===band?' cur':''}">${b}<small>${BANDS[b].sub}</small></div><div class="scale${b===band?'':' dim'}" data-b="${b}"><div class="ticks"></div>${cities}${pens}${b==='LW'?'<div class="needle" id="needle"></div>':''}</div>`;
  }).join('');
+ zigzag();
  placeNeedle();
 }
+/* zigzag: walk each band's labels left to right and drop each one into the highest lane where it
+   clears its neighbour, so no two labels ever print on top of each other; the band grows a lane
+   when it needs one */
+function zigzag(){
+ $('rows').querySelectorAll('.scale').forEach(sc => {
+  const W = sc.clientWidth; if (!W) return;
+  const pens = [...sc.querySelectorAll('.pen')], ends = [];
+  pens.forEach(p => {
+   const w = p.offsetWidth, c = parseFloat(p.style.left) / 100 * W;
+   const a = p.classList.contains('l') ? c : p.classList.contains('r') ? c - w : c - w / 2;
+   let k = ends.findIndex(e => a >= e + 6);
+   if (k < 0) { k = ends.length; ends.push(0); }
+   ends[k] = a + w;
+   p.style.setProperty('--k', k);
+   p.style.setProperty('--lead', Math.max(0, Math.min(w - 1, c - a)) + 'px');
+  });
+  sc.style.setProperty('--L', Math.max(2, ends.length));
+ });
+}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { zigzag(); placeNeedle(); });
+if (window.ResizeObserver) new ResizeObserver(() => { zigzag(); placeNeedle(); }).observe($('rows'));
 function placeNeedle(){
  const n = $('needle'); if (!n) return;
  n.style.left = (x*100) + '%';
