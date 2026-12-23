@@ -728,6 +728,8 @@ const SEED = [
 ].map(s => ({discovered:'2026-12-20', notes:'Built-in station', ...s}));
 /* former built-in stations whose own terms don't allow outside players; dropped from logs saved by older editions */
 const RETIRED = ['https://cast2.asurahosting.com/proxy/1940sradio/stream', 'https://stream.live.vc.bbcmedia.co.uk/bbc_world_service'];
+/* every built-in station needs a home country for the Terrestrial Locator */
+SEED.forEach(t => { if (!t.country) console.error('Built-in station without a country:', t.name); });
 const LOCK = 0.012, KEY = 'aetherear.stations', STATE = 'aetherear.state';
 
 /* ---------- storage: Google Sheet when served by Apps Script, browser storage otherwise ---------- */
@@ -1694,6 +1696,13 @@ formEl.addEventListener('submit', async e => {
   const [f, m] = await Promise.all([found, info]);
   if (m && Object.keys(m).length) meta[norm(url)] = m;
   if (!s.country && f && f.country) { s.country = f.country; if (f.source) s.notes += '; country from ' + f.source; }
+  if (!s.country) {
+   /* every station has a home: nothing is logged until we know its country */
+   stations = stations.filter(t => t !== s); drawDial(); drawList();
+   $('url').value = url; $('name').value = name || ''; $('country').focus();
+   $('msg').textContent = 'Where does this station broadcast from? Type its country and press Tune again.';
+   return;
+  }
   if (!name && m && m.name) s.name = String(m.name).slice(0, 80);
   s.genre = (m && m.genre) || (f && f.genre) || '';
   if (current === s) { showCountry(s.country); describe(s); }

@@ -56,6 +56,7 @@ function listStations() {
 
 function addStation(st) {
   if (!st || !/^https?:\/\//i.test(String(st.url || ''))) throw new Error('Not a web address');
+  if (!String(st.country || '').trim()) throw new Error('Every station needs a country');
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
