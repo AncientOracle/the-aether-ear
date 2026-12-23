@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><title>probe2</title><style>body{font:13px monospace;padding:10px}div{margin:4px 0}</style>
+<h3 id="h">running…</h3><div id="o"></div>
+<script>
+const J=[["WHRB","https://stream.whrb.org","whrb-mp3"],["WREK","https://streaming.wrek.org","main/128kb"],["Ella Swing","https://stream.ella-radio.de","ella-swing-and-bigband"],
+["Swiss Classic","https://stream.srg-ssr.ch","rsc_de"],["Swiss Jazz","https://stream.srg-ssr.ch","rsj"],["Swiss Pop","https://stream.srg-ssr.ch","rsp"],["KUOM","https://radiok.broadcasttool.stream","play_256"],["CRo Vltava","https://rozhlas.stream","vltava"]];
+const F=[["KEXP","https://api.kexp.org/v2/plays/?limit=1&format=json",j=>{const r=j.results[0];return r.play_type+': '+r.artist+' - '+r.song}],
+["KCRW","https://tracklist-api.kcrw.com/Simulcast/all/1",j=>j[0].artist+' - '+j[0].title],
+["Ashiya","https://public.radio.co/stations/sc8d895604/status",j=>j.current_track.title],
+["WVBR api","https://api.live365.com/station/a25496",j=>JSON.stringify(j['current-track']||j).slice(0,200)],
+["CRo Jazz api","https://api.rozhlas.cz/data/v2/playlist/now/jazz.json",j=>JSON.stringify(j.data).slice(0,200)],
+["CRo D-dur api","https://api.rozhlas.cz/data/v2/playlist/now/ddur.json",j=>JSON.stringify(j.data).slice(0,200)]];
+const X=[["KCSN","https://np.tritondigital.com/public/nowplaying?mountName=KCSNFMAAC&numberToFetch=1&eventType=track"],
+["KGOU a","https://np.tritondigital.com/public/nowplaying?mountName=KGOUFM_64&numberToFetch=1&eventType=track"],
+["KGOU b","https://np.tritondigital.com/public/nowplaying?mountName=KGOUFMAAC&numberToFetch=1&eventType=track"],
+["KGOU c","https://np.tritondigital.com/public/nowplaying?mountName=KGOUFM_64AAC&numberToFetch=1&eventType=track"]];
+const o=document.getElementById('o'),say=s=>{const d=document.createElement('div');d.textContent=s;o.appendChild(d)};
+(async()=>{
+ for(const [n,base,m] of J){try{const j=await (await fetch(base+'/status-json.xsl')).json();let s=j.icestats.source;s=Array.isArray(s)?s:[s];
+   const hit=s.filter(x=>(x.listenurl||'').includes(m));say(n+' :: '+(hit.length?hit.map(x=>'title='+x.title+' | artist='+x.artist+' | yp='+x.yp_currently_playing).join(' ; '):'no matching mount among '+s.length+' e.g. '+s.slice(0,3).map(x=>x.listenurl).join(',')));}catch(e){say(n+' :: ERR '+e)}}
+ for(const [n,u,f] of F){try{say(n+' :: '+f(await (await fetch(u)).json()))}catch(e){say(n+' :: ERR '+e)}}
+ for(const [n,u] of X){try{const t=await (await fetch(u)).text();const ti=(t.match(/name="cue_title"><!\[CDATA\[([^\]]*)/)||[])[1],ar=(t.match(/name="track_artist_name"><!\[CDATA\[([^\]]*)/)||[])[1];say(n+' :: '+(ti?ar+' - '+ti:t.slice(0,150)))}catch(e){say(n+' :: ERR '+e)}}
+ document.getElementById('h').textContent='ALL DONE';})();
+</script>
