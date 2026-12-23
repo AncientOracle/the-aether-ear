@@ -1,0 +1,85 @@
+<!doctype html><meta charset="utf-8"><title>now-playing probe</title>
+<style>body{font:13px monospace;padding:10px}td{border-bottom:1px solid #ccc;padding:3px 6px;vertical-align:top}.ok{color:green}.no{color:#a00}</style>
+<h3 id="h">running…</h3><table id="t"></table>
+<script>
+const S=[
+["The Kyoto Connection","https://server.laradio.online:59009/live"],
+["Radio Swiss Classic","https://stream.srg-ssr.ch/m/rsc_de/mp3_128"],
+["WFMT Chicago","https://wfmt.streamguys1.com/main-source"],
+["Venice Classic Radio","https://uk2.streamingpulse.com/ssl/vcr1"],
+["Radio Swiss Jazz","https://stream.srg-ssr.ch/m/rsj/mp3_128"],
+["TSF Jazz","https://tsfjazz.ice.infomaniak.ch/tsfjazz-high.mp3"],
+["Jazz24","https://knkx-live-a.edge.audiocdn.com/6285_128k"],
+["JAZZ.FM91","https://jazzfm91.streamb.live/SB00009"],
+["AshiyaRadio","https://s3.radio.co/sc8d895604/listen"],
+["Ella Swing & Big Band","https://stream.ella-radio.de/ella-swing-and-bigband/mp3-192/"],
+["Old Time Radio","https://kea.cdnstream.com/1893_128"],
+["Irie FM","https://stream.iriefm.net:8008/stream"],
+["Radio Parsifal","https://stream5.xdevel.com/audio0s976542-1302/stream/icecast.audio"],
+["KCSN","https://playerservices.streamtheworld.com/api/livestream-redirect/KCSNFMAAC.aac"],
+["WNYU","https://www.wnyu-ice-cast-relay.com/wnyu.mp3"],
+["LAist","https://laist.streamguys1.com/kpcc-mp3"],
+["KCRW","https://streams.kcrw.com/kcrw_aac"],
+["KSFS","https://us2.maindigitalstream.com/ssl/KSFS"],
+["KUOM Radio K","https://radiok.broadcasttool.stream/play_256"],
+["KCSB","https://kcsb.streamguys1.com/live"],
+["KGOU","https://playerservices.streamtheworld.com/api/livestream-redirect/KGOUFM_64.mp3"],
+["WREK","https://streaming.wrek.org/main/128kb.mp3"],
+["WKCR","https://wkcr.streamguys1.com/live"],
+["WHRB","https://stream.whrb.org/whrb-mp3"],
+["WVBR","https://streaming.live365.com/a25496"],
+["Radio Paradise","https://stream.radioparadise.com/mp3-192"],
+["KEXP","https://kexp.streamguys1.com/kexp160.aac"],
+["WWOZ","https://wwoz-sc.streamguys1.com/wwoz-hi.mp3"],
+["KUTX","https://streams.kut.org/4428_192.mp3?aw_0_1st.playerid=kutx-free"],
+["Radio Swiss Pop","https://stream.srg-ssr.ch/srgssr/rsp/mp3/128"],
+["ČRo Jazz","https://rozhlas.stream/jazz.mp3"],
+["ČRo Vltava","https://rozhlas.stream/vltava.mp3"],
+["ČRo D-dur","https://rozhlas.stream/ddur.mp3"]];
+// station-specific public feeds to try
+const EXTRA={
+"Radio Paradise":["https://api.radioparadise.com/api/now_playing?chan=0"],
+"KEXP":["https://api.kexp.org/v2/plays/?limit=1&format=json"],
+"KCRW":["https://tracklist-api.kcrw.com/Simulcast/all/1"],
+"AshiyaRadio":["https://public.radio.co/stations/sc8d895604/status"],
+"WVBR":["https://api.live365.com/station/a25496"],
+"ČRo Jazz":["https://api.rozhlas.cz/data/v2/playlist/now/jazz.json"],
+"ČRo Vltava":["https://api.rozhlas.cz/data/v2/playlist/now/vltava.json"],
+"ČRo D-dur":["https://api.rozhlas.cz/data/v2/playlist/now/ddur.json"],
+"KCSN":["https://np.tritondigital.com/public/nowplaying?mountName=KCSNFMAAC&numberToFetch=1&eventType=track"],
+"KGOU":["https://np.tritondigital.com/public/nowplaying?mountName=KGOUFM&numberToFetch=1&eventType=track"],
+"WWOZ":["https://www.wwoz.org/api/tracks/now"],
+"Radio Swiss Classic":["https://www.radioswissclassic.ch/de/musikprogramm/live-rsc_de.json"],
+"Radio Swiss Jazz":["https://www.radioswissjazz.ch/de/musikprogramm/live-rsj.json"],
+"Radio Swiss Pop":["https://www.radioswisspop.ch/de/musikprogramm/live-rsp.json"],
+"The Kyoto Connection":["https://server.laradio.online/api/nowplaying"],
+};
+const T=ms=>{const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal};
+const sn=s=>String(s).replace(/\s+/g,' ').slice(0,140);
+async function icy(url){
+  try{
+    const r=await fetch(url,{headers:{'Icy-MetaData':'1'},signal:T(12000)});
+    const mi=+r.headers.get('icy-metaint');
+    if(!mi){r.body&&r.body.cancel();return 'reachable, but no icy-metaint exposed (type '+r.headers.get('content-type')+')';}
+    const rd=r.body.getReader();let buf=new Uint8Array(0);
+    while(buf.length<mi+1+255*16){const {value,done}=await rd.read();if(done)break;const n=new Uint8Array(buf.length+value.length);n.set(buf);n.set(value,buf.length);buf=n;
+      if(buf.length>mi){const L=buf[mi]*16;if(buf.length>=mi+1+L){rd.cancel();const m=new TextDecoder().decode(buf.slice(mi+1,mi+1+L));return 'YES ICY: '+sn(m.replace(/\0/g,''));}}}
+    rd.cancel();return 'icy-metaint but no block read';
+  }catch(e){return 'blocked/failed ('+e.name+')';}
+}
+async function get(u){
+  try{const r=await fetch(u,{signal:T(10000)});const t=await r.text();return (r.ok?'HTTP '+r.status+' ':'HTTP '+r.status+' ')+sn(t);}catch(e){return 'blocked/failed ('+e.name+')';}
+}
+async function one([n,u]){
+  const o=new URL(u),res={icy:await icy(u)};
+  res.icecast=await get(o.origin+'/status-json.xsl');
+  res.shout=await get(o.origin+'/currentsong?sid=1');
+  for(const x of (EXTRA[n]||[]))res['feed '+x]=await get(x);
+  return [n,res];
+}
+(async()=>{const t=document.getElementById('t');let done=0;
+ await Promise.all(S.map(async s=>{const [n,res]=await one(s);const tr=document.createElement('tr');
+  tr.innerHTML='<td><b>'+n+'</b></td><td>'+Object.entries(res).map(([k,v])=>'<div class="'+(/^YES|HTTP 200/.test(v)?'ok':'no')+'">'+k+': '+v.replace(/</g,'&lt;')+'</div>').join('')+'</td>';
+  t.appendChild(tr);document.getElementById('h').textContent='done '+(++done)+'/'+S.length;}));
+ document.getElementById('h').textContent='ALL DONE';})();
+</script>
