@@ -76,7 +76,7 @@ body.eink .eye div{background:#fff!important;border:3px solid #000}
 body.eink .plan .ring,body.eink .plan .sun,body.eink .plan .pl{fill:#fff;stroke:#000;stroke-width:1.4}
 body.eink .plan .arm{stroke:#000;stroke-width:3}body.eink .plan .hub{fill:#fff;stroke:#000}body.eink .plan .jewel{fill:#000}
 body.eink .land{fill:#fff;stroke:#000;stroke-width:.8}body.eink .grat{stroke:#000;stroke-opacity:.25}
-body.eink .rail,body.eink .rod,body.eink .slider,body.eink .ring,body.eink .bezel{fill:#fff;stroke:#000}body.eink .tick,body.eink .reng{stroke:#000}body.eink .ruby{fill:#000;stroke:#000}body.eink .rnum{fill:#000}body.eink .dragons,body.eink .locator #lore.night .dragons{fill:#000;opacity:.7;filter:none}body.eink .locator .serpent .sbody{fill:#fff;stroke:#000}body.eink .locator .serpent .screst,body.eink .locator .serpent .shatch,body.eink .locator .serpent .swater{stroke:#000}body.eink .locator #lore.night .serpent{filter:none}body.eink .gleam,body.eink .rivet{display:none}
+body.eink .rail,body.eink .rod,body.eink .slider,body.eink .ring,body.eink .bezel{fill:#fff;stroke:#000}body.eink .tick,body.eink .reng{stroke:#000}body.eink .ruby{fill:#000;stroke:#000}body.eink .rnum{fill:#000}body.eink .dragons,body.eink .locator #lore.dusk .dragons{fill:#000;opacity:.7;filter:none}body.eink .locator .serpent .sbody{fill:#fff;stroke:#000}body.eink .locator .serpent .screst,body.eink .locator .serpent .shatch,body.eink .locator .serpent .swater{stroke:#000}body.eink .locator #lore.dusk .serpent{filter:none}body.eink .gleam,body.eink .rivet{display:none}
 body.eink .lever button[aria-pressed=true]{background:#000!important;color:#fff!important}
 body.eink .hatch span{background:#fff!important;border:2px solid #000;color:#000}
 body.eink .bay.open .hatch{display:none}
@@ -290,9 +290,9 @@ body.eink .rose .rring{stroke:#000;stroke-opacity:1}body.eink .rose .rdark,body.
 .locator .bezel{fill:none;stroke:#c9a24a;stroke-width:.9;stroke-dasharray:.6 1.5;transform-box:fill-box;transform-origin:center}
 .radio.on .locator .bezel{animation:bezel 24s linear infinite}@keyframes bezel{to{transform:rotate(360deg)}}
 .locator .dragons{font:400 10.6px 'Pinyon Script',cursive;fill:#6b4420;opacity:.62;text-anchor:middle;letter-spacing:.1px;transition:fill 2s,opacity 2s,filter 2s}
-.locator #lore.night .dragons{fill:#ffc93c;stroke:#5a2e02;stroke-width:.42px;paint-order:stroke;opacity:1;filter:drop-shadow(0 0 1.2px rgba(255,205,90,1)) drop-shadow(0 0 3.5px rgba(255,160,30,.95)) drop-shadow(0 0 7px rgba(255,140,20,.55))}
+.locator #lore.dusk .dragons{fill:#ffc93c;stroke:#5a2e02;stroke-width:.42px;paint-order:stroke;opacity:1;filter:drop-shadow(0 0 1.2px rgba(255,205,90,1)) drop-shadow(0 0 3.5px rgba(255,160,30,.95)) drop-shadow(0 0 7px rgba(255,140,20,.55))}
 .locator .serpent .sbody{fill:#b08a4e;stroke:#3a1e08;stroke-width:.6;stroke-linejoin:round}.locator .serpent .screst,.locator .serpent .shatch{fill:none;stroke:#3a1e08;stroke-width:.45;stroke-linejoin:round}.locator .serpent .swater{fill:none;stroke:#4a2a10;stroke-width:.4;opacity:.8}.locator .serpent .seye{fill:#2a1606}
-.locator .serpent{transition:filter 2s}.locator #lore.night .serpent{filter:drop-shadow(0 0 1.4px rgba(255,190,80,.55))}
+.locator .serpent{transition:filter 2s}.locator #lore.dusk .serpent{filter:drop-shadow(0 0 1.4px rgba(255,190,80,.55))}
 .locator .night{fill:#16193a;opacity:.27;pointer-events:none}
 .locator .lamp{fill:#7a5a2a;opacity:.38;transition:opacity 2s,fill 2s}
 .locator .lamp.lit{fill:#ffd88a;opacity:1;filter:drop-shadow(0 0 1.3px #ffb347) drop-shadow(0 0 3px rgba(255,150,40,.85));animation:lampFlicker 3.2s ease-in-out infinite}
@@ -954,7 +954,7 @@ function pinAt(x, y){ $('pinx').style.transform = $('pin').style.transform = `tr
    const [x0, y0] = P(c.lon, c.lat), x = (+x0 + r * Math.cos(a)).toFixed(1), y = (+y0 + r * Math.sin(a)).toFixed(1);
    h += `<circle class="lamp${dark(c.lat, c.lon) ? ' lit' : ''}" cx="${x}" cy="${y}" r="1.05" style="animation-delay:-${(Math.random() * 3).toFixed(2)}s"/>`; });
   $('lamps').innerHTML = h;
-  $('lore').classList.toggle('night', dark(-50, 20));
+  $('lore').classList.toggle('dusk', dark(-50, 20));
  };
  nightMap(); setInterval(nightMap, 60000);
  window.flyShip = () => {
