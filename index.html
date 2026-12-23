@@ -290,6 +290,11 @@ body.eink .rose .rring{stroke:#000;stroke-opacity:1}body.eink .rose .rdark,body.
 .locator .bezel{fill:none;stroke:#c9a24a;stroke-width:.9;stroke-dasharray:.6 1.5;transform-box:fill-box;transform-origin:center}
 .radio.on .locator .bezel{animation:bezel 24s linear infinite}@keyframes bezel{to{transform:rotate(360deg)}}
 .locator .dragons{font:400 8.6px 'Pinyon Script',cursive;fill:#6b4420;opacity:.62;text-anchor:middle;letter-spacing:.1px}
+.locator .night{fill:#16193a;opacity:.27;pointer-events:none}
+.locator .lamp{fill:#ffd88a;opacity:0;transition:opacity 2s}
+.locator .lamp.lit{opacity:1;filter:drop-shadow(0 0 1.3px #ffb347) drop-shadow(0 0 3px rgba(255,150,40,.85));animation:lampFlicker 3.2s ease-in-out infinite}
+@keyframes lampFlicker{0%,100%{opacity:1}40%{opacity:.8}55%{opacity:.95}72%{opacity:.76}}
+body.eink .locator .night{fill:#000;opacity:.12}body.eink .locator .lamp.lit{fill:#fff;stroke:#000;stroke-width:.5;filter:none;animation:none}
 .locator .ruby{fill:url(#rubyG);stroke:#5a0d08;stroke-width:.3}.locator .gleam{fill:#fff;opacity:.75}
 .radio.on .locator .ruby{filter:drop-shadow(0 0 1.6px rgba(255,60,40,.95))}
 .locator #ship{visibility:hidden}.locator #ship.fly{visibility:visible}
@@ -884,10 +889,12 @@ const ROSE = (() => {
  for (let i = 0; i < 8; i++) { const a = -Math.PI / 2 + i * Math.PI / 4, r = i % 2 ? S : L; dark += pt(a, r, true); light += pt(a, r, false); }
  return `<g class="rose" aria-hidden="true"><circle class="rring" cx="${cx}" cy="${cy}" r="${L - 3}"/><circle class="rring" cx="${cx}" cy="${cy}" r="${L - 4.4}"/><path class="rlight" d="${light}"/><path class="rdark" d="${dark}"/><circle class="rdark" cx="${cx}" cy="${cy}" r="1"/><text class="rn" x="${cx}" y="${f(cy - L - 1.6)}">N</text></g>`;
 })();
+/* the night side of the earth, drawn under everything else, and a gas lamp at each logged station's country */
+const NIGHT = '<defs><filter id="nightBlur" x="-5%" y="-30%" width="110%" height="160%"><feGaussianBlur stdDeviation="2.6"/></filter></defs><path id="nightP" class="night" filter="url(#nightBlur)"/><g id="lamps"></g>';
 const P = (lon, lat) => [(+lon + 180).toFixed(1), (80 - lat).toFixed(1)];
 $('map').innerHTML = [30,60,90,120,150,180,210,240,270,300,330].map(x => `<line class="grat" x1="${x}" y1="0" x2="${x}" y2="140"/>`).join('') +
  [20,50,80,110].map(y => `<line class="grat" x1="0" y1="${y}" x2="360" y2="${y}"/>`).join('') +
- LAND.map(l => `<polygon class="land" points="${l.split(' ').map(pt => P(...pt.split(',')).join(',')).join(' ')}"/>`).join('') + ROSE +
+ LAND.map(l => `<polygon class="land" points="${l.split(' ').map(pt => P(...pt.split(',')).join(',')).join(' ')}"/>`).join('') + NIGHT + ROSE +
  /* the empty southern ocean below the cape, marked the old way */
  '<text class="dragons" x="203" y="129" transform="rotate(-4 203 129)">Here there be dragons</text>' +
  '<defs><linearGradient id="brassG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3dc94"/><stop offset=".45" stop-color="#c9a24a"/><stop offset="1" stop-color="#7a5a22"/></linearGradient>' +
@@ -924,6 +931,20 @@ function pinAt(x, y){ $('pinx').style.transform = $('pin').style.transform = `tr
   </g></g>`);
  const ship = $('ship'), body = ship.querySelector('.body'), blade = ship.querySelector('.blade'), puffs = [...map.querySelectorAll('.puff')];
  let flying = false;
+ window.nightMap = () => {
+  const R = Math.PI / 180, now = new Date(), doy = (now - Date.UTC(now.getUTCFullYear(), 0, 0)) / 864e5;
+  let dec = -23.44 * Math.cos(2 * Math.PI * (doy + 10) / 365); if (Math.abs(dec) < .3) dec = dec < 0 ? -.3 : .3;
+  const sunLon = -15 * (now.getUTCHours() + now.getUTCMinutes() / 60 - 12), td = Math.tan(dec * R);
+  let d = '';
+  for (let lon = -182; lon <= 182; lon += 2) { const lat = Math.atan(-Math.cos((lon - sunLon) * R) / td) / R; d += (d ? 'L' : 'M') + (lon + 180).toFixed(1) + ' ' + (80 - lat).toFixed(1); }
+  $('nightP').setAttribute('d', d + (dec < 0 ? 'L362 -12L-2 -12Z' : 'L362 152L-2 152Z'));
+  const dark = (lat, lon) => Math.sin(lat * R) * Math.sin(dec * R) + Math.cos(lat * R) * Math.cos(dec * R) * Math.cos((lon - sunLon) * R) < -.02;
+  const seen = new Set(); let h = '';
+  (typeof stations !== 'undefined' ? stations : []).forEach(st => { const c = place(st.country); if (!c) return; const k = c.lat + ',' + c.lon; if (seen.has(k)) return; seen.add(k);
+   const [x, y] = P(c.lon, c.lat); h += `<circle class="lamp${dark(c.lat, c.lon) ? ' lit' : ''}" cx="${x}" cy="${y}" r="1.15" style="animation-delay:-${(Math.random() * 3).toFixed(2)}s"/>`; });
+  $('lamps').innerHTML = h;
+ };
+ nightMap(); setInterval(nightMap, 60000);
  window.flyShip = () => {
   if (flying || document.hidden || document.body.classList.contains('eink') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
   flying = true;
@@ -1166,6 +1187,7 @@ function shortName(n){
  return w.join(' ') || String(n || '');
 }
 function drawDial(){
+ if (window.nightMap) nightMap();
  $('rows').innerHTML = Object.keys(BANDS).map(b => {
   const cities = PRINT[b].map(([k, n]) => `<span class="city" style="left:${(xOf(b,k)*100).toFixed(2)}%">${esc(n)}</span>`).join('');
   const pens = stations.filter(s => s.band === b && s.khz).sort((p, q) => p.khz - q.khz).map((s, i) => {
