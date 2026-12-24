@@ -1,5 +1,11 @@
 # The Aether Ear
 
+A nod to an era that never was. Or was it?
+
+Imagine a single device where function, form and the romance of early wireless all lived together. The Aether Ear tips its hat to the radio sets of the early twentieth century, to the elegance of the Edwardian age, to Jules Verne with a wink and to Nikola Tesla with a smile, and above all to a lifelong love of radio.
+
+It may look old, but it's about as modern as it gets. Every part was built for function and form, then lightly seasoned with whimsy. Keep your eyes open. Something stirs in the deep when the airship passes, the old warning on the map turns gold after dark, and a hidden switch waits for whoever finds it. Most balloons meet their end at the ruby, but now and then one slips away up the zero meridian.
+
 *Vibe-coded with Claude.*
 
 A wireless receiving apparatus for internet radio, built as if by a time traveller stranded in the Edwardian era: a mahogany cabinet, an ivory dial printed with long, medium and short waves, warm valves behind glass, a clockwork movement whose gears turn as you tune, and a parchment ticker tape that reports what the station is broadcasting.
