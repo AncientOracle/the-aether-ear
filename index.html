@@ -1021,7 +1021,7 @@ function pinAt(x, y){ $('pinx').style.transform = $('pin').style.transform = `tr
  const RISE_MAX = 2, POP = .35, FALL = top => Math.sqrt(2 * (152 - top) / 70) + .15, SHIP_V = 420 / 16, CLEAR = 34;
  const launch = (bx, top) => {
   aloft = true; const dist = 138 - top, F = FALL(top), R = Math.min(RISE_MAX, Math.max(.9, dist / 70)), t0 = performance.now();
-  const bits = scraps.map((e, i) => { const a = -Math.PI / 2 + (i - 2.5) * .55; return {e, vx: Math.cos(a) * (5 + Math.random() * 5), vy: Math.sin(a) * (6 + Math.random() * 5), spin: (Math.random() - .5) * 900}; });
+  const bits = scraps.map((e, i) => { const side = i % 2 ? 1 : -1; return {e, vx: side * (4 + Math.random() * 6), vy: Math.random() * 3, spin: (Math.random() - .5) * 900}; });
   const sacks = bags.map((e, i) => ({e, off: i ? .7 : -.7, drop: .12 + i * .22 + Math.random() * .08, x: 0, y: 0}));
   const puffsOut = smokes.map((e, i) => { const a = -Math.PI / 2 + (i - 2) * .7; return {e, dx: Math.cos(a) * 4.5, dy: Math.sin(a) * 3.2 - 1.5}; });
   bwhole.removeAttribute('transform'); bup.style.opacity = 1; bal.classList.add('fly'); bags.forEach(e => { e.classList.add('fly'); e.style.opacity = 1; });
