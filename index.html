@@ -667,8 +667,8 @@ body.eink .leyarc{display:none}
 .platezap .twig{stroke:#d8efff;stroke-width:.8}
 .platezap g.zap path{animation:pzap .46s ease-out}
 @keyframes pzap{0%{opacity:0}6%{opacity:1}16%{opacity:.35}26%{opacity:1}100%{opacity:0}}
-.plate.struck{animation:plateglow 2.17s ease-out}
-@keyframes plateglow{0%{color:#3a2606}5%,29%{color:#ff7a12;text-shadow:0 0 6px #ff9a30,0 0 14px #ff6a00,0 1px 0 rgba(255,240,190,.6)}100%{color:#3a2606}}
+.plate.struck{animation:plateglow 5.63s ease-out}
+@keyframes plateglow{0%{color:#3a2606}2%,11.2%{color:#ff7a12;text-shadow:0 0 6px #ff9a30,0 0 14px #ff6a00,0 1px 0 rgba(255,240,190,.6)}100%{color:#3a2606}}
 body.eink .platezap{display:none}body.eink .plate.struck{animation:none}
 
 /* the programme readout: a fixed row of smaller drums, like the country window */
@@ -749,7 +749,7 @@ body.eink .platezap{display:none}body.eink .plate.struck{animation:none}
   <div class="listwrap"><ul id="list"></ul><div class="loupe" id="loupe" aria-hidden="true"></div><div class="logmenu" id="logmenu" role="dialog" aria-label="Remove station" hidden><p id="logmenuq"></p><div><button type="button" class="del" id="logdel">Remove</button><button type="button" id="logkeep">Keep</button></div></div></div>
   <div class="tools"><button type="button" id="copy">Copy log rows</button><button type="button" id="reload">Refresh log</button><button type="button" id="restore" hidden>Restore removed stations</button></div>
   <div class="mode" id="mode"></div>
-  <div class="ver">Edition of 24 December 2026, twenty-fifth printing</div>
+  <div class="ver">Edition of 24 December 2026, twenty-sixth printing</div>
  </section>
 </div>
 
@@ -1419,8 +1419,8 @@ function setWorm(kind, v){
  g.slide.style.transform = `translateX(${(-(deg * .75) % 54).toFixed(1)}px)`;
 }
 var heatLevel = 0, plateTurn = 0, lastSig = 0, heatSpike = 0;
-/* after a strike: held in the red while the nameplate glows, then easing back down over the glow's 1.5 s fade, like metal cooling */
-const SPIKE_HOLD = .63, SPIKE_COOL = 1.54;
+/* after a strike: held in the red while the nameplate glows, then easing back down to the band's own reading over the glow's 5 s fade, like metal cooling */
+const SPIKE_HOLD = .63, SPIKE_COOL = 5;
 function spikeHeat(){
  const e = (performance.now() - heatSpike) / 1000; if (e < SPIKE_HOLD) return .97;
  const q = Math.min(1, (e - SPIKE_HOLD) / SPIKE_COOL); return .97 + (heatLevel - .97) * (1 - (1 - q) * (1 - q));
