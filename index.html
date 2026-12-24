@@ -749,7 +749,7 @@ body.eink .platezap{display:none}body.eink .plate.struck{animation:none}
   <div class="listwrap"><ul id="list"></ul><div class="loupe" id="loupe" aria-hidden="true"></div><div class="logmenu" id="logmenu" role="dialog" aria-label="Remove station" hidden><p id="logmenuq"></p><div><button type="button" class="del" id="logdel">Remove</button><button type="button" id="logkeep">Keep</button></div></div></div>
   <div class="tools"><button type="button" id="copy">Copy log rows</button><button type="button" id="reload">Refresh log</button><button type="button" id="restore" hidden>Restore removed stations</button></div>
   <div class="mode" id="mode"></div>
-  <div class="ver">Edition of 24 December 2026, twenty-fourth printing</div>
+  <div class="ver">Edition of 24 December 2026, twenty-fifth printing</div>
  </section>
 </div>
 
@@ -1419,11 +1419,29 @@ function setWorm(kind, v){
  g.slide.style.transform = `translateX(${(-(deg * .75) % 54).toFixed(1)}px)`;
 }
 var heatLevel = 0, plateTurn = 0, lastSig = 0, heatSpike = 0;
+/* after a strike: held in the red while the nameplate glows, then easing back down over the glow's 1.5 s fade, like metal cooling */
+const SPIKE_HOLD = .63, SPIKE_COOL = 1.54;
+function spikeHeat(){
+ const e = (performance.now() - heatSpike) / 1000; if (e < SPIKE_HOLD) return .97;
+ const q = Math.min(1, (e - SPIKE_HOLD) / SPIKE_COOL); return .97 + (heatLevel - .97) * (1 - (1 - q) * (1 - q));
+}
+function heatStrike(){
+ const me = heatSpike = performance.now(), g = WG.T, els = g ? [g.rot, g.slide] : [];
+ els.forEach(el => el.style.transition = '');
+ const tick = () => {
+  if (heatSpike !== me) return;
+  const e = (performance.now() - heatSpike) / 1000;
+  if (e >= SPIKE_HOLD) els.forEach(el => el.style.transition = 'none');   /* the cooling is drawn frame by frame, so no lag from the swing */
+  if (e >= SPIKE_HOLD + SPIKE_COOL) { heatSpike = 0; setHeat(); els.forEach(el => el.style.transition = ''); return; }
+  setHeat(); requestAnimationFrame(tick);
+ };
+ setHeat(); requestAnimationFrame(tick);
+}
 function setHeat(){
  const bi = {LW: 0, MW: 1, SW: 2}[band] || 0;
  const h = on ? .12 + .78 * ((bi + x) / 3) + (current ? 0 : .04) : 0;
  heatLevel = Math.min(1, h);
- setWorm('T', on && performance.now() < heatSpike ? .97 : heatLevel);   /* a strike throws the needle into the red for a moment */
+ setWorm('T', on && heatSpike ? spikeHeat() : heatLevel);   /* a strike throws the needle into the red, then it cools back as the nameplate glow fades */
  $('therm').style.setProperty('--heat', Math.min(1, h).toFixed(3));
  $('therm').title = 'Set temperature: ' + (on ? Math.round(40 + h * 80) + '°C' : 'cold');
 }
@@ -1716,8 +1734,7 @@ const sunG = $('sun'), carG = $('carrier'), plG = [...document.querySelectorAll(
    const now = performance.now(); if (now - lastStrike < 900) return; lastStrike = now;
    strike(0); setTimeout(() => strike(1), 110);
    plate.classList.remove('struck'); void plate.offsetWidth; plate.classList.add('struck');
-   heatSpike = performance.now() + 1000; setHeat();
-   setTimeout(() => { heatSpike = 0; setHeat(); }, 1050);
+   heatStrike();
   };
  }
  /* size the bench in pixels from the window's own height (percent heights inside the window's grid
