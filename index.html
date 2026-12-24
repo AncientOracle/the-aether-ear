@@ -1021,16 +1021,23 @@ function pinAt(x, y){ $('pinx').style.transform = $('pin').style.transform = `tr
   '<path class="bbag" d="M-.45 -.55H.45L.55 .6Q0 .8 -.55 .6Z"/>'.repeat(2));
  const bal = $('balloon'), bwhole = bal.querySelector('.bwhole'), bup = bal.querySelector('.bup'), bpop = bal.querySelector('.bpop'), scraps = [...bal.querySelectorAll('.bscrap')], smokes = [...bal.querySelectorAll('.bsmoke')], bags = [...map.querySelectorAll('.bbag')];
  const px = (el, k) => { const m = (el.style.transform || '').match(new RegExp('translate' + k + '\\((-?[\\d.]+)px')); return m ? +m[1] : NaN; };
+ /* where the arms really are on screen this moment (mid-slide too), not just where they are heading */
+ const live = (el, k) => { try { const t = getComputedStyle(el).transform; if (t && t !== 'none') { const m = new DOMMatrixReadOnly(t); return k === 'X' ? m.m41 : m.m42; } } catch (e) {} return px(el, k); };
+ const armX = () => live($('pinx'), 'X'), armY = () => live($('piny'), 'Y');
  const RISE_MAX = 2, POP = .35, FALL = top => Math.sqrt(2 * (152 - top) / 70) + .15, SHIP_V = 420 / 16, CLEAR = 34;
  const launch = (bx, top) => {
-  aloft = true; const dist = 138 - top, F = FALL(top), R = Math.min(RISE_MAX, Math.max(.9, dist / 70)), t0 = performance.now();
+  aloft = true; const dist = 138 - top, t0 = performance.now(); let R = Math.min(RISE_MAX, Math.max(.9, dist / 70)), F = FALL(top);
   const bits = scraps.map((e, i) => { const side = i % 2 ? 1 : -1; return {e, vx: side * (4 + Math.random() * 6), vy: Math.random() * 3, spin: (Math.random() - .5) * 900}; });
   const sacks = bags.map((e, i) => ({e, off: i ? .7 : -.7, drop: .12 + i * .22 + Math.random() * .08, x: 0, y: 0}));
   const puffsOut = smokes.map((e, i) => { const a = -Math.PI / 2 + (i - 2) * .7; return {e, dx: Math.cos(a) * 4.5, dy: Math.sin(a) * 3.2 - 1.5}; });
   bwhole.removeAttribute('transform'); bup.style.opacity = 1; bal.classList.add('fly'); bags.forEach(e => { e.classList.add('fly'); e.style.opacity = 1; });
   const step = now => {
    const t = (now - t0) / 1000;
-   if (t < R) { const q = t / R, y = 138 - dist * (q * q * (2.2 - 1.2 * q)), sway = .5 * Math.sin(t * 7);
+   if (t < R) {
+    /* ride the arm wherever it is (it may still be sliding), and pop the moment the top meets the ruby */
+    const ax = armX(), ay = armY(); if (ax > 4 && ax < 356) bx = ax; if (ay > 4) top = ay + 6.8;
+    const q = t / R, sway = .5 * Math.sin(t * 7); let y = 138 - dist * (q * q * (2.2 - 1.2 * q));
+    if (y <= top) { y = top; R = t; F = FALL(top); }
     bal.setAttribute('transform', `translate(${(bx + sway).toFixed(2)} ${y.toFixed(2)})`);
     sacks.forEach(k => { if (t < k.drop) { k.x = bx + sway + k.off; k.y = y + 6.9; } }); }
    else { const u = t - R, g = 60, fy = top + 4.5 * u * u * g / 9;
@@ -1047,20 +1054,45 @@ function pinAt(x, y){ $('pinx').style.transform = $('pin').style.transform = `tr
   };
   requestAnimationFrame(step);
  };
+ /* the stray: now and then a balloon goes up the zero meridian instead, with no ruby in its way, and floats free off the top of the map */
+ const MX = +P(0, 0)[0], FREE_T = 3.6;
+ const launchFree = bx => {
+  aloft = true; const t0 = performance.now();
+  const sacks = bags.map((e, i) => ({e, off: i ? .7 : -.7, drop: .3 + i * .45 + Math.random() * .1, x: 0, y: 0}));
+  bwhole.removeAttribute('transform'); bwhole.style.opacity = 1; bup.style.opacity = 1; bpop.style.opacity = 0;
+  scraps.forEach(e => e.style.opacity = 0); smokes.forEach(e => e.style.opacity = 0);
+  bal.classList.add('fly'); bags.forEach(e => { e.classList.add('fly'); e.style.opacity = 1; });
+  const step = now => {
+   const t = (now - t0) / 1000, q = Math.min(1, t / FREE_T), y = 138 - 156 * q * (.55 + .45 * q), sway = .9 * Math.sin(t * 2.2);
+   bal.setAttribute('transform', `translate(${(bx + sway).toFixed(2)} ${y.toFixed(2)})`);
+   sacks.forEach(k => { if (t < k.drop) { k.x = bx + sway + k.off; k.y = y + 6.9; } const f = t - k.drop, sy = f > 0 ? k.y + .5 * 55 * f * f : k.y;
+    k.e.setAttribute('transform', `translate(${k.x.toFixed(2)} ${sy.toFixed(2)}) rotate(${f > 0 ? (f * 160 * (k.off > 0 ? 1 : -1)).toFixed(1) : 0})`); });
+   if (q >= 1 && t > 2.4) { bal.classList.remove('fly'); bags.forEach(e => e.classList.remove('fly')); aloft = false; return; }
+   requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+ };
  window.flyBalloon = () => {
   if (Math.random() > .34 || aloft || document.hidden || document.body.classList.contains('eink') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
   aloft = true;
   setTimeout(() => {
-   aloft = false; if (document.body.classList.contains('eink')) return;
-   const bx = px($('pinx'), 'X'), ry = px($('piny'), 'Y'); if (!(bx > 10 && bx < 350 && ry > 8)) return;
-   const top = ry + 6.8, D = Math.min(RISE_MAX, Math.max(.9, (138 - top) / 70)) + POP + FALL(top) + .2;
+   if (document.body.classList.contains('eink')) { aloft = false; return; }
+   /* wait until the arms have settled on the new station before letting go */
+   const tx = px($('pinx'), 'X'), ty = px($('piny'), 'Y'); let tries = 0;
+   const settle = () => { if (document.body.classList.contains('eink')) { aloft = false; return; }
+    if (++tries < 20 && (Math.abs(armX() - tx) > .5 || Math.abs(armY() - ty) > .5)) { setTimeout(settle, 120); return; }
+    aloft = false; const ax = armX(), ay = armY(); if (!(ax > 10 && ax < 350 && ay > 8)) return;
+    const free = Math.random() < .25 && Math.abs(ax - MX) > 14, bx = free ? MX : ax, ry = free ? 0 : ay;
+   const top = ry + 6.8, D = free ? FREE_T + .2 : Math.min(RISE_MAX, Math.max(.9, (138 - top) / 70)) + POP + FALL(top) + .2;
    let wait = 0, r = shipRun;
    if (r && r.y0 + 12 > ry - 8) {
     const now = (performance.now() - r.t0) / 1000, tc = r.dir > 0 ? (bx + 30) / SHIP_V : (390 - bx) / SHIP_V, m = CLEAR / SHIP_V;
     if (!(now + D <= tc - m || now >= tc + m)) wait = (tc + m - now) * 1000;
    }
-   setTimeout(() => { if (!aloft && !document.body.classList.contains('eink')) launch(bx, top); }, wait);
+   setTimeout(() => { if (!aloft && !document.body.classList.contains('eink')) free ? launchFree(MX) : launch(armX(), armY() + 6.8); }, wait);
    if (wait) aloft = true, setTimeout(() => { aloft = false; }, wait - 5);
+   };
+   settle();
   }, 1400);
  };
 }
